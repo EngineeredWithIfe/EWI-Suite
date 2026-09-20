@@ -111,16 +111,25 @@
   // starts the interactive launcher — no manual "cd" required.
   var LAUNCH_CMD = {
     mac:
+      'python3 -m pip install -U --user yt-dlp fpdf2 pypdf faster-whisper 2>/dev/null || ' +
+      'python3 -m pip install -U --break-system-packages yt-dlp fpdf2 pypdf faster-whisper; ' +
+      'command -v brew >/dev/null 2>&1 && { command -v ffmpeg >/dev/null 2>&1 || brew install ffmpeg; command -v deno >/dev/null 2>&1 || brew install deno; }; ' +
       'd="$(find "$HOME/Downloads" "$HOME/Desktop" "$HOME/Documents" "$HOME" ' +
       '-maxdepth 3 -type d -name EWI-Suite 2>/dev/null | head -n1)"; ' +
       '[ -n "$d" ] && bash "$d/Start EWI Suite (Mac).command" || ' +
       'echo "Could not find the EWI-Suite folder - unzip ewi-suite.zip first."',
     linux:
+      'python3 -m pip install -U --user yt-dlp fpdf2 pypdf faster-whisper 2>/dev/null || ' +
+      'python3 -m pip install -U --break-system-packages yt-dlp fpdf2 pypdf faster-whisper; ' +
+      'command -v ffmpeg >/dev/null 2>&1 || { command -v apt-get >/dev/null 2>&1 && sudo apt-get install -y ffmpeg; command -v dnf >/dev/null 2>&1 && sudo dnf install -y ffmpeg; command -v pacman >/dev/null 2>&1 && sudo pacman -S --noconfirm ffmpeg; }; ' +
       'd="$(find "$HOME/Downloads" "$HOME/Desktop" "$HOME/Documents" "$HOME" ' +
       '-maxdepth 3 -type d -name EWI-Suite 2>/dev/null | head -n1)"; ' +
       '[ -n "$d" ] && bash "$d/Start EWI Suite (Linux).sh" || ' +
       'echo "Could not find the EWI-Suite folder - unzip ewi-suite.zip first."',
     win:
+      'python -m pip install -U yt-dlp fpdf2 pypdf faster-whisper; ' +
+      'if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { winget install -e --id Gyan.FFmpeg --accept-source-agreements --accept-package-agreements 2>$null }; ' +
+      'if (-not (Get-Command deno -ErrorAction SilentlyContinue)) { winget install -e --id DenoLand.Deno --accept-source-agreements --accept-package-agreements 2>$null }; ' +
       '$d = Get-ChildItem "$HOME\\Downloads","$HOME\\Desktop","$HOME\\Documents" ' +
       '-Recurse -Depth 3 -Directory -Filter EWI-Suite -ErrorAction SilentlyContinue | ' +
       'Select-Object -First 1; if ($d) { & "$($d.FullName)\\Start EWI Suite (Windows).bat" } ' +
@@ -207,8 +216,9 @@
       "the launcher and choose <b>Open</b> &rarr; <b>Open</b> — macOS asks once for files from the internet.</p>" +
 
       "<h3 style=\"margin-top:30px\">Prefer to type a command?</h3>" +
-      "<p>Copy this, open <b>" + term + "</b>, paste it, and press Return. It finds your " +
-      "<code>EWI-Suite</code> folder and starts the menu for you:</p>" +
+      "<p>Copy this, open <b>" + term + "</b>, paste it, and press Return. It installs the " +
+      "current version of every tool the apps need (yt-dlp, ffmpeg and more — skipping anything " +
+      "you already have), finds your <code>EWI-Suite</code> folder, and starts the menu for you:</p>" +
       '<div class="ewi-cmdrow">' +
       '<div class="ewi-cmdbox" id="ewiRunCmd" tabindex="0" aria-label="Launch command"></div>' +
       '<button class="ewi-updbtn primary ewi-copybtn" id="ewiRunCopy" type="button" ' +
