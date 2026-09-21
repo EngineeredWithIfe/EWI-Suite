@@ -11,6 +11,7 @@
   window.__ewiRunHelp = true;
 
   var MAC_CMD =
+    'cd "$HOME" 2>/dev/null; ' +
     'python3 -m pip install -U --user yt-dlp fpdf2 pypdf faster-whisper 2>/dev/null || ' +
     'python3 -m pip install -U --break-system-packages yt-dlp fpdf2 pypdf faster-whisper; ' +
     'command -v brew >/dev/null 2>&1 && { command -v ffmpeg >/dev/null 2>&1 || brew install ffmpeg; command -v deno >/dev/null 2>&1 || brew install deno; }; ' +
@@ -19,6 +20,7 @@
     'echo "Could not find the EWI-Suite folder - unzip ewi-suite.zip first."';
 
   var LINUX_CMD =
+    'cd "$HOME" 2>/dev/null; ' +
     'python3 -m pip install -U --user yt-dlp fpdf2 pypdf faster-whisper 2>/dev/null || ' +
     'python3 -m pip install -U --break-system-packages yt-dlp fpdf2 pypdf faster-whisper; ' +
     'command -v ffmpeg >/dev/null 2>&1 || { command -v apt-get >/dev/null 2>&1 && sudo apt-get install -y ffmpeg; command -v dnf >/dev/null 2>&1 && sudo dnf install -y ffmpeg; command -v pacman >/dev/null 2>&1 && sudo pacman -S --noconfirm ffmpeg; }; ' +
@@ -27,6 +29,7 @@
     'echo "Could not find the EWI-Suite folder - unzip ewi-suite.zip first."';
 
   var WIN_CMD =
+    'Set-Location $HOME; ' +
     'python -m pip install -U yt-dlp fpdf2 pypdf faster-whisper; ' +
     'if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { winget install -e --id Gyan.FFmpeg --accept-source-agreements --accept-package-agreements 2>$null }; ' +
     'if (-not (Get-Command deno -ErrorAction SilentlyContinue)) { winget install -e --id DenoLand.Deno --accept-source-agreements --accept-package-agreements 2>$null }; ' +
