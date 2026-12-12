@@ -418,7 +418,7 @@
   var SVGNS = "http://www.w3.org/2000/svg";
   // N (sector count) is set to the exact number of products at render time,
   // so the wheel is always a full ring with no empty slice.
-  var R = { size: 560, cx: 280, cy: 280, outer: 262, inner: 96, N: 16 };
+  var R = { size: 560, cx: 280, cy: 280, outer: 262, inner: 96, N: items.length };
   var radialEl = null;
   var hubTitle = null, hubSub = null;   // center readout (updated on slice hover)
 

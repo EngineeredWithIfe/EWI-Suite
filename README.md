@@ -46,3 +46,7 @@ python3 ../_build_site.py
 ```
 
 EWI — Engineered With Ife · “Ife” [Yoruba] = “Love” [English]
+
+## Practice Arcade
+
+`practice-arcade/` is a standalone browser app with six learning modes. No backend, API key or build is needed. Link it from `index.html` and `ewi-switcher.js`; the radial homepage uses the actual product count. Progress stays in local browser storage and can be exported/imported as JSON. Only generic curriculum and scaffolds are published; personal drafts and interview documents are not included. Preserve this directory and its homepage/switcher entries when regenerating the Suite.
