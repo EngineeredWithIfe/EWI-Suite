@@ -26,6 +26,7 @@
   function u(path) { return LINK_BASE + path; }          // site-relative URL
 
   var APPS = [
+    { name: "EWI Player", url: u("player/"), k: "Pl", c: "#4250bb" },
     { name: "EWI Home",       url: u(""),               k: "EW", c: "#1d1d1f" },
     { name: "EWI ClipForge",  url: u("clipforge/"),     k: "Cf", c: "#f56300" },
     { name: "EWI Reel",       url: u("reel/"),          k: "Re", c: "#ff2d78" },

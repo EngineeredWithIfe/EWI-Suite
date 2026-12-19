@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EWI Player | Media shortcuts</title>
+<style>
+:root{font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f3f5fa;color:#182438;--ink:#182438;--line:#dde3ed;--muted:#52627a;--accent:#4250bb;--card:white;--soft:#eef1fc}
+*{box-sizing:border-box}body{margin:0}main{max-width:1056px;margin:auto;padding:36px 24px 80px}
+header,.row,.between,.binding,.controls{display:flex;align-items:center;justify-content:space-between;gap:15px}header{padding-bottom:24px}a{color:var(--accent);font-weight:600;text-decoration:none}a:hover{text-decoration:underline}
+.logo{letter-spacing:-1px;font-weight:850;font-size:20px;color:var(--ink)}.tag,small,.hint{color:var(--muted);font-size:14px}
+.hero{background:#151c39;color:#fff;border-radius:25px;padding:32px 36px;display:grid;grid-template-columns:1fr 200px;align-items:center;gap:20px}.hero p{color:#cbd4ec;max-width:510px;margin:10px 0;font-size:16px}
+h1{font-size:clamp(36px,5vw,58px);letter-spacing:-.05em;line-height:1.08;margin:0}h2{font-size:21px;letter-spacing:-.03em;margin:0}h3{font-size:16px;margin:0 0 6px}.eyebrow{color:#a5d7cf;font-size:12px;letter-spacing:2px;font-weight:700;margin-bottom:12px}
+.graphic{display:flex;align-items:center;justify-content:center;gap:9px;transform:rotate(-9deg)}.graphic i{background:#a5e3cf;border-radius:7px;width:12px;height:30px}.graphic i:nth-child(2),.graphic i:nth-child(6){height:64px}.graphic i:nth-child(3),.graphic i:nth-child(5){height:98px}.graphic i:nth-child(4){height:136px;background:#a4aefa}
+.layout{display:grid;grid-template-columns:1.18fr 1fr;gap:20px;align-items:start;margin-top:20px}.card{background:var(--card);border:1px solid var(--line);border-radius:19px;padding:23px;margin:0 0 18px}
+p{margin:8px 0 14px}.binding{padding:13px 0;border-top:1px solid var(--line);font-size:15px;font-weight:550}.binding>span{display:flex;gap:7px;align-items:center}select,button,.download,kbd{border-radius:9px;font:inherit;font-weight:600;padding:9px 13px;background:var(--card);border:1px solid var(--line);color:var(--ink)}select,button,.download{cursor:pointer}select{max-width:100%}kbd{background:var(--soft);font-size:13px;white-space:nowrap;padding:7px 10px}button:hover,select:hover{border-color:var(--accent)}.primary,.download{background:var(--accent);color:white;border-color:transparent}.download{display:block;text-align:center;margin:16px 0}.controls{margin-top:12px;flex-wrap:wrap}.switch{appearance:none;cursor:pointer;border-radius:99px;width:48px;height:28px;background:#7b8292;padding:4px;flex-shrink:0}.switch:checked{background:#087963}.switch:before{content:"";width:20px;height:20px;display:block;border-radius:50%;background:white;transition:transform .15s}.switch:checked:before{transform:translateX(20px)}input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #809cff;outline-offset:3px}
+#notice{min-height:23px;font-size:14px;color:var(--muted);margin:12px 0 0}.check{display:flex;align-items:start;font-size:15px;gap:9px;margin:15px 0}.check input{width:18px;height:18px;accent-color:#087963}ol{padding-left:21px;font-size:15px}li{padding:3px}code{overflow-wrap:anywhere}#connection{border-radius:20px;background:var(--soft);padding:7px 12px;font-size:13px;color:var(--ink)}.demo{position:relative;background:#101d37;border-radius:13px;overflow:hidden;aspect-ratio:16/9;margin:16px 0 8px}video{width:100%;height:100%;display:block;object-fit:contain}#counter{position:absolute;inset:0;pointer-events:none;display:grid;place-content:center;text-align:center;color:#dafff3;font-size:24px;font-weight:650}.demo:fullscreen{border-radius:0}summary{cursor:pointer;font-weight:650}footer{color:var(--muted);font-size:14px}#mode{margin:2px 0;font-size:13px;color:var(--muted)}
+@media(max-width:760px){.layout{grid-template-columns:1fr;gap:0}.hero{grid-template-columns:1fr;padding:25px}.graphic{display:none}main{padding:20px 13px}.card{padding:18px}.binding{gap:7px}header{flex-wrap:wrap}}
+@media(prefers-color-scheme:dark){:root{background:#111827;--ink:#eff4ff;color:var(--ink);--card:#1b2537;--line:#35445e;--muted:#b3c0d3;--accent:#6372da;--soft:#303d57;color-scheme:dark}a{color:#a9b7ff}}
+.layout>* , .card, .hero>*{min-width:0}.layout{grid-template-columns:minmax(0,1.18fr) minmax(0,1fr)}.demo{width:100%}video{min-width:0}@media(max-width:760px){.layout{grid-template-columns:minmax(0,1fr)}.controls button{font-size:14px;padding:9px}.hero{overflow-wrap:anywhere}}
+</style></head><body><main>
+<header><a class="logo" href="../">EWI / Suite</a><span id="connection" role="status">Checking extension…</span></header>
+<section class="hero"><div><div class="eyebrow">BROWSER EDITION</div><h1>EWI Player</h1><p>Control playback, skip to a scene and get back to your video when a popup takes focus.</p></div><div class="graphic" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></section>
+<div class="layout"><div><section class="card">
+<div class="between"><div><h2>Media shortcuts</h2><p id="mode"></p></div><input type="checkbox" class="switch" id="enabled" aria-label="Enable media shortcuts" checked></div>
+<p class="hint">Choose a letter to pair with Control. Choosing a letter already in use swaps the two keys.</p>
+<div id="bindings"></div><label class="binding">Skip length<select id="step" aria-label="Skip length"></select></label>
+<label class="check"><input type="checkbox" id="percent"><span>Control + 0–9 jumps to 0%–90% of the video</span></label>
+<label class="check"><input type="checkbox" id="recovery"><span>Return to the player when a popup opens</span></label>
+<div class="controls"><button class="primary" id="save">Save shortcuts</button><button id="reset">Restore defaults</button></div>
+<p id="notice" role="status"></p></section></div>
+<div><section class="card" id="setup"><h2>Use on other websites</h2>
+<p class="hint">For desktop Chrome, Brave and Edge. No Mac app or account required.</p>
+<a class="download" href="EWI-Player-Browser.zip" download>Download browser extension ↓</a>
+<ol><li>Unzip the download and keep the folder in a permanent location.</li><li>Open <code>chrome://extensions</code> or the extension manager in Brave or Edge. Enable Developer mode.</li><li>Choose <b>Load unpacked</b> and select the folder containing <code>manifest.json</code>.</li><li>Refresh this page and your video tabs. Look for <b>Extension connected</b>, then save your shortcuts.</li></ol>
+<small>Use one EWI Player edition per profile. If you already use the Mac edition, keep managing it in EWI Dock.</small></section>
+<section class="card"><h2>Test your controls</h2><p class="hint">Save your settings, then click the silent player to focus it. Use the arrow keys for five-second skips.</p>
+<div class="demo" id="demo"><video id="clip" playsinline muted controls preload="auto" tabindex="0" src="sample.webm"></video><span id="counter"></span></div>
+<small id="feedback" role="status">40-second practice video</small></section>
+<section class="card"><details><summary>How popup recovery works</summary><p>When a page opens another tab, EWI Player can route media controls back to the original player. Select the toolbar icon to pin a video tab. Select it again to unpin. Some protected players, browser dialogs and system shortcuts can take priority.</p></details></section></div></div>
+<footer>Preferences stay in this browser profile. The extension needs access to web pages to find embedded video. It does not send your playback history to EWI.</footer></main>
+<script src="dashboard.js"></script></body></html>
