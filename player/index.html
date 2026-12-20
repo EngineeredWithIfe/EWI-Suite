@@ -23,7 +23,7 @@ p{margin:8px 0 14px}.binding{padding:13px 0;border-top:1px solid var(--line);fon
 <p class="hint">Choose a letter to pair with Control. Choosing a letter already in use swaps the two keys.</p>
 <div id="bindings"></div><label class="binding">Skip length<select id="step" aria-label="Skip length"></select></label>
 <label class="check"><input type="checkbox" id="percent"><span>Control + 0–9 jumps to 0%–90% of the video</span></label>
-<label class="check"><input type="checkbox" id="recovery"><span>Return to the player when a popup opens</span></label>
+<label class="check"><input type="checkbox" id="recovery"><span>Return to the player on a popup shortcut</span></label>
 <div class="controls"><button class="primary" id="save">Save shortcuts</button><button id="reset">Restore defaults</button></div>
 <p id="notice" role="status"></p></section></div>
 <div><section class="card" id="setup"><h2>Use on other websites</h2>
@@ -34,6 +34,6 @@ p{margin:8px 0 14px}.binding{padding:13px 0;border-top:1px solid var(--line);fon
 <section class="card"><h2>Test your controls</h2><p class="hint">Save your settings, then click the silent player to focus it. Use the arrow keys for five-second skips.</p>
 <div class="demo" id="demo"><video id="clip" playsinline muted controls preload="auto" tabindex="0" src="sample.webm"></video><span id="counter"></span></div>
 <small id="feedback" role="status">40-second practice video</small></section>
-<section class="card"><details><summary>How popup recovery works</summary><p>When a page opens another tab, EWI Player can route media controls back to the original player. Select the toolbar icon to pin a video tab. Select it again to unpin. Some protected players, browser dialogs and system shortcuts can take priority.</p></details></section></div></div>
+<section class="card"><details><summary>How popup recovery works</summary><p>Opening a tab leaves it selected. In a detected popup, press a media shortcut within 90 seconds to return to the player. Select the toolbar icon to pin a video tab. Select it again to unpin. Some protected players, browser dialogs and system shortcuts can take priority.</p></details></section></div></div>
 <footer>Preferences stay in this browser profile. The extension needs access to web pages to find embedded video. It does not send your playback history to EWI.</footer></main>
 <script src="dashboard.js"></script></body></html>
