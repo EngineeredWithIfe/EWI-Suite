@@ -17,13 +17,13 @@ p{margin:8px 0 14px}.binding{padding:13px 0;border-top:1px solid var(--line);fon
 .layout>* , .card, .hero>*{min-width:0}.layout{grid-template-columns:minmax(0,1.18fr) minmax(0,1fr)}.demo{width:100%}video{min-width:0}@media(max-width:760px){.layout{grid-template-columns:minmax(0,1fr)}.controls button{font-size:14px;padding:9px}.hero{overflow-wrap:anywhere}}
 </style></head><body><main>
 <header><a class="logo" href="../">EWI / Suite</a><span id="connection" role="status">Checking extension…</span></header>
-<section class="hero"><div><div class="eyebrow">BROWSER EDITION</div><h1>EWI Player</h1><p>Control playback, skip to a scene and get back to your video when a popup takes focus.</p></div><div class="graphic" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></section>
+<section class="hero"><div><div class="eyebrow">BROWSER EDITION</div><h1>EWI Player</h1><p>Control playback, skip to a scene and control your video when a popup takes focus.</p></div><div class="graphic" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></section>
 <div class="layout"><div><section class="card">
 <div class="between"><div><h2>Media shortcuts</h2><p id="mode"></p></div><input type="checkbox" class="switch" id="enabled" aria-label="Enable media shortcuts" checked></div>
 <p class="hint">Choose a letter to pair with Control. Choosing a letter already in use swaps the two keys.</p>
 <div id="bindings"></div><label class="binding">Skip length<select id="step" aria-label="Skip length"></select></label>
 <label class="check"><input type="checkbox" id="percent"><span>Control + 0–9 jumps to 0%–90% of the video</span></label>
-<label class="check"><input type="checkbox" id="recovery"><span>Return to the player on a popup shortcut</span></label>
+<label class="check"><input type="checkbox" id="recovery"><span>Control playback from popups without switching tabs</span></label>
 <div class="controls"><button class="primary" id="save">Save shortcuts</button><button id="reset">Restore defaults</button></div>
 <p id="notice" role="status"></p></section></div>
 <div><section class="card" id="setup"><h2>Use on other websites</h2>
@@ -34,6 +34,6 @@ p{margin:8px 0 14px}.binding{padding:13px 0;border-top:1px solid var(--line);fon
 <section class="card"><h2>Test your controls</h2><p class="hint">Save your settings, then click the silent player to focus it. Use the arrow keys for five-second skips.</p>
 <div class="demo" id="demo"><video id="clip" playsinline muted controls preload="auto" tabindex="0" src="sample.webm"></video><span id="counter"></span></div>
 <small id="feedback" role="status">40-second practice video</small></section>
-<details><summary>Popup guard · 1.4.3</summary><p>On cinetaro.mov, m4uhdfree.net, cinehd.vc, cinehd.stream and onlyflix.to, the extension blocks scripted windows, new-tab links and many page redirects. The guard stays on while the extension is enabled, independently of media keys. Some sign-ins or links may also be blocked. Use the address bar or Command + T for intentional navigation. Other sites retain shortcut recovery.</p></details><section class="card"><details><summary>How popup recovery works</summary><p>Opening a tab leaves it selected. In a detected popup, press a media shortcut within 90 seconds to return to the player. Select the toolbar icon to pin a video tab. Select it again to unpin. Some protected players, browser dialogs and system shortcuts can take priority.</p></details></section></div></div>
+<details><summary>Popup guard · 1.5.0</summary><p>On cinetaro.mov, m4uhdfree.net, cinehd.vc, cinehd.stream and onlyflix.to, the extension blocks scripted windows, new-tab links and many page redirects. The guard stays on while the extension is enabled, independently of media keys. Some sign-ins or links may also be blocked. Use the address bar or Command + T for intentional navigation. Other sites retain shortcut recovery.</p></details><section class="card"><details><summary>How popup recovery works</summary><p>Opening a tab leaves it selected. In a detected popup, use playback shortcuts within 90 seconds. Select the player tab yourself for focus or full screen. Select the toolbar icon to pin a video tab. Select it again to unpin. Some protected players, browser dialogs and system shortcuts can take priority.</p></details></section></div></div>
 <footer>Preferences stay in this browser profile. The extension needs access to web pages to find embedded video. It does not send your playback history to EWI.</footer></main>
 <script src="dashboard.js"></script></body></html>
