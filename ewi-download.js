@@ -22,7 +22,7 @@
   var LOCAL_ZIP = SCRIPT_SRC
     ? new URL("downloads/ewi-suite.zip", SCRIPT_SRC).href
     : "downloads/ewi-suite.zip";
-  var STORAGE_KEY = "ewi-suite-downloaded"; // shared across all products (same origin)
+  var STORAGE_KEY = "ewi-suite-downloaded-v6"; // shared across all products (same origin)
 
   function injectStyles() {
     if (document.getElementById("ewi-dl-styles")) return;

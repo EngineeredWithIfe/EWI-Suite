@@ -26,6 +26,10 @@
   function u(path) { return LINK_BASE + path; }          // site-relative URL
 
   var APPS = [
+    { name: "EWI Folio", url: u("folio/"), k: "Fo", c: "#157061" },
+    { name: "Practice Arcade", url: u("practice-arcade/"), k: "Pa", c: "#157061" },
+    { name: "EWI Dock", url: u("dock/"), k: "Dk", c: "#157061" },
+    { name: "EWI Trading Command Center", url: u("trading/"), k: "Tr", c: "#157061" },
     { name: "EWI Kit", url: u("kit/"), k: "Kt", c: "#1758cd" },
     { name: "EWI Player", url: u("player/"), k: "Pl", c: "#4250bb" },
     { name: "EWI Home",       url: u(""),               k: "EW", c: "#1d1d1f" },
@@ -138,6 +142,124 @@
     '<div id="ewi-sw-panel" role="menu" aria-label="EWI family of apps">' + grid +
     '<div id="ewi-sw-foot">EWI \u2014 Engineered With Ife \u00b7 \u201cIfe\u201d [Yoruba] = \u201cLove\u201d [English]</div></div>';
   document.body.appendChild(root);
+{
+// Shared local engine. Inputs are numeric features; no text, URLs or account information.
+function Intelligence(){
+ let wasm,buf
+ try{wasm=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('AGFzbQEAAAABBgFgAn9/AAMCAQAFAwEAAQcSAgZtZW1vcnkCAAVkZW5zZQAACm8BbQIBfAN/QYABIQUDQEQAAAAAAAAAACECQQAhAwNAIAIgBSsDACADQQhsKwMAoqAhAiAFQQhqIQUgA0EBaiIDIABJDQALQYAIIARBCGxqIAIgBSsDAKA5AwAgBUEIaiEFIARBAWoiBCABSQ0ACws='),c=>c.charCodeAt(0)))).exports;buf=new Float64Array(wasm.memory.buffer)}catch{}
+ const rng=seed=>()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ function net(seed=317){let r=rng(seed);return [56,36,5].map(n=>Array.from({length:n},()=>r()-.5))}
+ function pack(w){let scale=Math.max(.001,...w.flat().map(Math.abs))/127;return {s:scale,v:btoa(String.fromCharCode(...w.flat().map(x=>128+Math.round(x/scale))))}}
+ function unpack(p){let a=Array.from(atob(p.v),c=>(c.charCodeAt(0)-128)*p.s);if(a.length!==97||!a.every(v=>Number.isFinite(v)&&Math.abs(v)<30))throw Error('Invalid checkpoint');return [a.slice(0,56),a.slice(56,92),a.slice(92)]}
+ function predict(w,input,target,rate=.09){
+  let layers=[input]
+  for(let k=0;k<3;k++){
+   let x=layers[k],n=x.length,m=[8,4,1][k],z=w[k],y=[]
+   if(wasm){buf.set(x);buf.set(z,16);wasm.dense(n,m)}
+   for(let j=0;j<m;j++){
+    let t=wasm?buf[128+j]:z[j*(n+1)+n]
+    if(!wasm)for(let i=0;i<n;i++)t+=x[i]*z[j*(n+1)+i]
+    y.push(k===2?1/(1+Math.exp(-t)):Math.tanh(t))
+   }
+   layers.push(y)
+  }
+  let out=layers[3][0]
+  if(target!=null){
+   let err=[target-out]
+   for(let k=2;k>=0;k--){
+    let x=layers[k],n=x.length,next=x.map(()=>0)
+    for(let j=0;j<err.length;j++)for(let i=0;i<=n;i++){
+     let idx=j*(n+1)+i
+     if(i<n)next[i]+=err[j]*w[k][idx]*(1-x[i]*x[i])
+     w[k][idx]+=rate*err[j]*(i===n?1:x[i])
+    }
+    err=next
+   }
+  }
+  return out
+ }
+ // Evaluate each forecast before its outcome enters the training pool.
+ const init=()=>({version:1,n:0,pool:[11,77,97].map(v=>pack(net(v))),scores:[0,0,0,0,0],champ:null,previous:null,moves:[],history:[]})
+ function observe(s,x,y,baseline){
+  const cand=s.pool.map(unpack),probs=[baseline,s.champ?predict(unpack(s.champ),x):baseline,...cand.map(w=>predict(w,x))]
+  s.scores=s.scores.map((v,i)=>v+(probs[i]-y)**2);s.n++
+  s.history.push([x,y]);s.history=s.history.slice(-48)
+  cand.forEach((w,i)=>{predict(w,x,y,[.04,.12,.25][i]);let old=s.history[(s.n*7+i)%s.history.length];predict(w,old[0],old[1],.04)})
+  s.pool=cand.map(pack)
+  if(s.n%24===0){
+   let [base,live,...scores]=s.scores,best=scores.indexOf(Math.min(...scores)),decision='hold'
+   if(s.champ&&live>base+.24){s.previous=s.champ;s.champ=null;decision='rollback'}
+   else if(scores[best]+.12<Math.min(live,base)){s.previous=s.champ;s.champ=s.pool[best];decision='promote'}
+   s.moves.push({decision,n:s.n,base:base/24,live:live/24,best:scores[best]/24});s.moves=s.moves.slice(-10)
+   s.scores.fill(0)
+  }
+  return probs[1]
+ }
+ function bandit(arms){
+  const total=arms.reduce((a,b)=>a+b.n,0)
+  return arms.map(a=>a.n?a.q+Math.sqrt(1.4*Math.log(1+total)/a.n):Infinity)
+ }
+ function reward(a,y){a.n++;a.q+=(y-a.q)/Math.min(16,a.n)}
+ return {net,predict,observe,init,pack,unpack,bandit,reward,rng,backend:wasm?'WASM':'JS'}
+}
+  // Local, opt-in next-app predictions. Never launch or prefetch a tool.
+  (function(){
+    var menu=document.getElementById('ewi-sw-panel'),foot=document.getElementById('ewi-sw-foot')
+    if(!menu||!foot)return
+    var links=Array.from(menu.querySelectorAll('a')),key='ewi-recent-v1'
+    if(links.length!==APPS.length)return
+    var section=document.createElement('div'),button=document.createElement('button'),label=document.createElement('span')
+    menu.style.maxHeight='calc(100dvh - 64px)';menu.style.overflowY='auto'
+    section.style.cssText='grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:11px;color:#334155'
+    button.type='button';button.style.cssText='background:#ebf3fa;color:#194c68;border:0;border-radius:7px;padding:6px;font:600 11px system-ui;cursor:pointer'
+    section.append(label,button);menu.prepend(section)
+    const ai=Intelligence(),modelKey='ewi-order-ai-1'
+    function model(){
+      try{const s=JSON.parse(localStorage.getItem(modelKey));if(s?.version===1){s.pool.forEach(ai.unpack);if(s.champ)ai.unpack(s.champ);return s}}catch{}
+      return ai.init()
+    }
+    function signals(list,i){
+      const k=APPS[i].k,prev=list.at(-1),seen=list.filter(x=>x===k).length
+      const trans=list.filter((x,j)=>j&&x===k&&list[j-1]===prev).length
+      return [(seen+1)/(list.length+APPS.length),(1+list.lastIndexOf(k))/40,trans/40,+(prev===k),list.slice(-5).filter(x=>x===k).length/5,list.length/40]
+    }
+    function learn(list,i){
+      let s=model(),other=(i+1+(s.n/2)%(APPS.length-1))%APPS.length
+      for(const j of [i,other]){
+        const x=signals(list,j)
+        ai.observe(s,x,+(i===j),x[0]*(APPS.length-1)/(1+x[0]*(APPS.length-2)))
+      }
+      localStorage.setItem(modelKey,JSON.stringify(s))
+    }
+    function read(){try{var v=JSON.parse(localStorage.getItem(key));return Array.isArray(v)?v.filter(x=>typeof x==='string'&&APPS.some(a=>a.k===x)).slice(-40):null}catch(e){return null}}
+    function render(){
+      var list=read(),rank=APPS.map((a,i)=>({i:i,score:0}))
+      if(list)list.forEach((code,j)=>{
+        var r=rank.find(x=>APPS[x.i].k===code)
+        r.score+=Math.pow(.91,list.length-1-j)*(j>0&&list[j-1]===list[list.length-1]?3:1)
+      })
+      if(list){
+        const s=model()
+        label.title='EWI Intelligence · '+ai.backend+' · '+(s.champ?'Neural ranking':'Frequency ranking')+' · '+s.n+' observations'
+        if(s.champ)rank.forEach(v=>v.score*=.5+ai.predict(ai.unpack(s.champ),signals(list,v.i)))
+      }else label.title=''
+      var hot=rank.filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,3)
+      links.forEach((a,i)=>{var top=hot.findIndex(x=>x.i===i);a.style.order=top<0?'0':String(top-3);a.style.backgroundColor=top<0?'':'#e4f5f2'})
+      section.style.order='-5';foot.style.order='1'
+      label.textContent=list?(list.length?'Suggested first · local':'Learning locally'):'Adaptive app order'
+      button.textContent=list?'Off & clear':'Enable'
+      button.title='Uses the last 40 choices and a running local model learned from launcher choices in this browser on this site. No file or page content.'
+    }
+    button.onclick=function(e){e.stopPropagation();try{if(read()){localStorage.removeItem(key);localStorage.removeItem(modelKey)}else localStorage.setItem(key,'[]');render()}catch(err){label.textContent='Storage unavailable'}}
+    links.forEach((a,i)=>a.addEventListener('click',function(){var list=read();if(list)try{learn(list,i);localStorage.setItem(key,JSON.stringify(list.concat(APPS[i].k).slice(-40)))}catch(e){}}))
+    document.getElementById('ewi-sw-btn').addEventListener('click',render)
+    render()
+  })();
+
+}
+
+
+
 
   if (!IS_HOME) {
     var home = document.createElement("a");
