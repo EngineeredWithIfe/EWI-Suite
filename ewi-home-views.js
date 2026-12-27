@@ -269,6 +269,7 @@
       var on = b.getAttribute("data-v") === v;
       b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false");
     });
+    GRID.inert=v!=="grid";GRID.setAttribute("aria-hidden",String(v!=="grid"))
     GRID.style.display = v === "grid" ? "" : "none";
     if (listEl) listEl.style.display = v === "list" ? "" : "none";
     if (radialWrap) radialWrap.style.display = v === "radial" ? "" : "none";
@@ -441,16 +442,16 @@
     tone(scale[(root+[0,2,4,1,3,2,4,2][k%8]+voice)%10],k%2?.026:.044,.88)
   }
   function quiet(){
-    clearInterval(beat);beat=null
+    epoch++;clearInterval(beat);beat=null
     if(volume)volume.gain.setTargetAtTime(0,audio.currentTime,.03)
     if(musicButton){musicButton.textContent='♫ Music off';musicButton.setAttribute('aria-pressed','false')}
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet()})
   window.addEventListener('pagehide',quiet)
-  let fxBus,fxButton,slider,fx=true,lastHit=-Infinity
+  let fxBus,fxButton,slider,musicLevel,epoch=0,fx=true,lastHit=-Infinity
   try{fx=localStorage.getItem('ewi-hover-sound')!=='off'}catch{}
   function soundLabel(){
-    fxButton.textContent=!fx?'◇ Sounds off':audio?.state==='running'?'◈ Sounds on':'▶ Enable sounds'
+    fxButton.textContent=!fx?'Hover sound off':audio?.state==='running'?'Hover sound on':'Enable hover sound'
     fxButton.setAttribute('aria-pressed',String(fx&&audio?.state==='running'))
   }
   function unlock(){
@@ -477,7 +478,10 @@
   function panel(){
     const row=document.createElement('div')
     row.className='wheelDeck'
-    row.innerHTML='<button type="button" id="fx"></button><button id="music" type="button" aria-pressed="false">♫ Music off</button><input type="range" aria-label="Sound and music volume" min="0" max="100" value="70">'
+    row.innerHTML=`<div><button type="button" id="fx"></button><input type="range" aria-label="Hover volume" min="0" max="100" value="70"></div>
+    <div><button id="music" type="button" aria-pressed="false">♫ Music off</button><input type="range" aria-label="Music volume" min="0" max="100" value="40"></div>
+    <button id="muteAll" type="button">Mute both</button>`
+    musicLevel=row.querySelector('[aria-label="Music volume"]')
     musicButton=row.querySelector('#music')
     fxButton=row.querySelector('#fx')
     slider=row.querySelector('input')
@@ -485,7 +489,7 @@
     function adjust(){
       if(!audio||!fxBus)return
       fxBus.gain.setTargetAtTime(fx?slider.value/100:0,audio.currentTime,.01)
-      if(beat)volume.gain.setTargetAtTime(slider.value/100,audio.currentTime,.02)
+      if(beat)volume.gain.setTargetAtTime(musicLevel.value/100,audio.currentTime,.02)
     }
     function interaction(e){
       if(fx&&!fxButton.contains(e.target)&&audio?.state!=='running')unlock()
@@ -503,12 +507,19 @@
     }
     slider.oninput=adjust
     slider.onchange=()=>chime(2)
+    musicLevel.oninput=adjust
+    row.querySelector('#muteAll').onclick=()=>{
+      quiet();fx=false;adjust();soundLabel()
+      try{localStorage.setItem('ewi-hover-sound','off')}catch{}
+    }
     musicButton.onclick=async()=>{
       if(beat)return quiet()
+      const request=++epoch
+      if(!musicLevel.valueAsNumber)musicLevel.value=40
       unlock()
       try{
         await audio.resume()
-        if(document.hidden||beat)return
+        if(document.hidden||beat||request!==epoch)return
         musicButton.textContent='♫ Music on';musicButton.setAttribute('aria-pressed','true')
         beat=setInterval(playBeat,330);adjust();playBeat()
       }catch{musicButton.textContent='Audio unavailable'}
@@ -595,7 +606,7 @@
       radialEl.setAttribute("viewBox", "0 0 " + R.size + " " + R.size);
       radialEl.setAttribute("width", R.size); radialEl.setAttribute("height", R.size);
       radialEl.setAttribute("role", "group");
-      radialEl.setAttribute("aria-label", "EWI products wheel — drag a slice to rearrange");
+      radialEl.setAttribute("aria-label", "EWI tool wheel — drag a slice to rearrange");
       radialWrap.insertBefore(radialEl,readout);
     }
     R.N = Math.max(1, order.length);   // one sector per product — no empty slice

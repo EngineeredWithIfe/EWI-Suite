@@ -137,61 +137,42 @@
     sec.id='ewi-run';sec.className='band'
     sec.innerHTML=`<div class="inner">
       <h2>Run the Suite on your computer</h2>
-      <p>Use a desktop computer with Python 3.10 or newer. The first launch may install supporting tools. Market data needs internet access.</p>
-      <div class="guide-actions"><button id="zipNow">↓ Download ZIP</button><button id="guideOpen" aria-controls="guide" aria-expanded="false">▶ Setup tutorial</button>
+      <p>Use a desktop computer with Python 3.10 or newer. The first launch may install supporting tools. The walkthrough is a simulation. Use the buttons below to download and copy.</p>
+      <div class="guide-actions"><button id="zipNow">↓ Download ZIP</button><button id="guideOpen" aria-controls="guide" aria-expanded="false">▶ Watch setup</button>
       <select id="platform" aria-label="Computer"><option value="mac">macOS</option><option value="win">Windows</option><option value="linux">Linux</option></select></div>
       <p>Extract the ZIP in Downloads. Open the <b>EWI-Suite</b> folder and double-click <b id="launchName"></b> or run this command in <b id="term"></b>.</p>
       <div class="guide-actions line"><code id="ewiRunCmd" tabindex="0"></code><button id="ewiRunCopy">Copy launch command</button></div>
       <small id="ewiRunMeta" role="status"></small>
       <div id="guide" hidden>
-        <small id="counter"></small><h3 id="label"></h3><p id="explain"></p><pre id="demo"></pre>
-        <div class="guide-actions"><button id="prev">← Back</button><button id="perform"></button><button id="next">Next →</button></div>
+        <canvas width="1080" height="620" id="desktopFilm" aria-label="Desktop setup demonstration"></canvas>
+        <input id="seekFilm" aria-label="Seek through tutorial" type="range" min="0" max="45" step="0.01" value="0">
+        <div class="transport"><button id="prev" aria-label="Previous chapter">⏮</button><button id="playFilm">Pause</button><button id="next" aria-label="Next chapter">⏭</button><span id="clockFilm"></span><select id="speedFilm" aria-label="Playback speed"><option>0.5×</option><option selected>1×</option><option>1.5×</option><option>2×</option></select><button id="fullFilm">Expand</button><button id="endFilm">Close</button></div>
+        <div class="captionFilm" aria-live="polite"><small id="counter"></small><h3 id="label"></h3><p id="explain"></p></div>
+        <div id="filmChapters"></div>
       </div>
       <details><summary>Folder missing or an older menu opened?</summary><p>Keep one current folder named EWI-Suite directly inside Downloads. If the folder is nested or renamed, open the newest folder and double-click its launcher instead. On Windows, install Python with PATH enabled. If prompted for time zone data, run <code>py -3 -m pip install tzdata</code>.</p></details></div>`
     const el=id=>sec.querySelector('#'+id)
     document.getElementById('ewi-update').before(sec)
     el('platform').value=osKind()
-    let n=0
-    const download=()=>document.getElementById('ewiUpdFresh').click()
-    function copy(){
-      copyText(el('ewiRunCmd').textContent).then(()=>{
-        el('ewiRunMeta').textContent='Copied. Paste in '+el('term').textContent+' and press Enter.'
-        if(n===2&&!el('guide').hidden){n++;draw()}
-      },()=>{el('ewiRunMeta').textContent='Select the command above and copy it manually.'})
-    }
-    function draw(){
-      const os=el('platform').value,mac=os==='mac',win=os==='win',term=win?'PowerShell':'Terminal'
+    function update(){
+      const os=el('platform').value
       el('ewiRunCmd').textContent=LAUNCH_CMD[os]
+      el('term').textContent=os==='win'?'PowerShell':'Terminal'
       el('launchName').textContent=LAUNCHER_FILE[os]
-      el('term').textContent=term
-      const [title,body,preview,action]=[
-        ['Save the Suite','Download the ZIP once and wait for the browser to finish. If you already have it, choose Next.','Downloads\n  ↓  ewi-suite-…zip','Download ZIP'],
-        ['Extract and open the folder',(mac?'Double-click the ZIP in Finder. Safari may already have extracted it.':win?'Right-click the ZIP, select Extract All and choose Downloads as the destination.':'Right-click the ZIP and choose Extract Here.')+' Open EWI-Suite and check for this launcher. Keep the other files together.','Downloads / EWI-Suite\n  ↳ '+LAUNCHER_FILE[os]],
-        ['Copy the launch command','Check the selected operating system above. Copy the entire line, including the quotation marks. You can also open the launcher directly and skip to step 5.',LAUNCH_CMD[os],'Copy command'],
-        ['Open '+term+' and paste',(mac?'Press ⌘ Space, type Terminal and press Return. Paste with ⌘ V.':win?'Press the Windows key, type PowerShell and press Enter. Paste with Ctrl + V.':'Open Terminal and paste with Ctrl + Shift + V.')+' Press Enter once and wait for the menu.',term+'\n'+LAUNCH_CMD[os]],
-        ['Choose your app','Find your app in the menu, type its number and press Enter. For example, type 3 for Lens. Leave the window open while using the app. Press Ctrl + C in the running server window to stop it.','3)  Lens\n4)  Mind\n5)  Reel\n\nYour choice  ›  3  ↵']
-      ][n]
-      el('counter').textContent='SETUP   /   0'+(n+1)+' OF 05'
-      el('label').textContent=title;el('explain').textContent=body
-      el('demo').textContent=preview
-      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)el('demo').animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:300})
-      el('perform').hidden=!action;el('perform').textContent=action||''
-      el('perform').onclick=n===0?download:copy
-      el('prev').disabled=!n;el('next').textContent=n===4?'Finish ✓':'Next →'
+      el('ewiRunMeta').textContent=''
     }
-    el('zipNow').onclick=download;el('ewiRunCopy').onclick=copy
-    el('platform').onchange=()=>{el('ewiRunMeta').textContent='';draw()}
-    el('prev').onclick=()=>{n=Math.max(0,n-1);draw()}
-    el('next').onclick=()=>{if(n===4){el('guideOpen').click();el('guideOpen').focus()}else{n++;draw()}}
-    el('guideOpen').onclick=()=>{
-      const g=el('guide');g.hidden=!g.hidden;n=0;draw()
-      el('guideOpen').setAttribute('aria-expanded',String(!g.hidden))
-      el('guideOpen').textContent=g.hidden?'▶ Setup tutorial':'Close tutorial ×'
-      if(!g.hidden)g.scrollIntoView({block:'nearest'})
+    update()
+    el('zipNow').onclick=()=>document.getElementById('ewiUpdFresh').click()
+    el('ewiRunCopy').onclick=()=>copyText(el('ewiRunCmd').textContent).then(()=>{
+      el('ewiRunMeta').textContent='Copied. Paste in '+el('term').textContent+' and press Enter.'
+    },()=>{el('ewiRunMeta').textContent='Select the command above and copy it manually.'})
+    window.setupDesktopTour(el,update)
+    document.getElementById('openSetup').onclick=e=>{
+      e.preventDefault()
+      if(el('guide').hidden)el('guideOpen').click()
+      else el('guide').scrollIntoView({block:'start'})
     }
-    draw()
-    document.getElementById('openSetup').onclick=()=>{if(el('guide').hidden)el('guideOpen').click()}
-    if(location.hash==='#ewi-run'){el('guideOpen').click();sec.scrollIntoView()}
+    if(location.hash==='#ewi-run'){el('guideOpen').click();requestAnimationFrame(()=>el('guide').scrollIntoView({block:'start'}))}
   }
 
   function build() {
