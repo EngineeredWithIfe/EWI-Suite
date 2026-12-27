@@ -10,35 +10,8 @@
   if (window.__ewiRunHelp) return;
   window.__ewiRunHelp = true;
 
-  var MAC_CMD =
-    'cd "$HOME" 2>/dev/null; ' +
-    'python3 -m pip install -U --user yt-dlp fpdf2 pypdf faster-whisper 2>/dev/null || ' +
-    'python3 -m pip install -U --break-system-packages yt-dlp fpdf2 pypdf faster-whisper; ' +
-    'command -v brew >/dev/null 2>&1 && { command -v ffmpeg >/dev/null 2>&1 || brew install ffmpeg; command -v deno >/dev/null 2>&1 || brew install deno; }; ' +
-    'd="$(find "$HOME/Downloads" "$HOME/Desktop" "$HOME/Documents" "$HOME" -maxdepth 3 -type d -name EWI-Suite 2>/dev/null | head -n1)"; ' +
-    '[ -n "$d" ] && bash "$d/Start EWI Suite (Mac).command" || ' +
-    'echo "Could not find the EWI-Suite folder - unzip ewi-suite.zip first."';
-
-  var LINUX_CMD =
-    'cd "$HOME" 2>/dev/null; ' +
-    'python3 -m pip install -U --user yt-dlp fpdf2 pypdf faster-whisper 2>/dev/null || ' +
-    'python3 -m pip install -U --break-system-packages yt-dlp fpdf2 pypdf faster-whisper; ' +
-    'command -v ffmpeg >/dev/null 2>&1 || { command -v apt-get >/dev/null 2>&1 && sudo apt-get install -y ffmpeg; command -v dnf >/dev/null 2>&1 && sudo dnf install -y ffmpeg; command -v pacman >/dev/null 2>&1 && sudo pacman -S --noconfirm ffmpeg; }; ' +
-    'd="$(find "$HOME/Downloads" "$HOME/Desktop" "$HOME/Documents" "$HOME" -maxdepth 3 -type d -name EWI-Suite 2>/dev/null | head -n1)"; ' +
-    '[ -n "$d" ] && bash "$d/Start EWI Suite (Linux).sh" || ' +
-    'echo "Could not find the EWI-Suite folder - unzip ewi-suite.zip first."';
-
-  var WIN_CMD =
-    'Set-Location $HOME; ' +
-    'python -m pip install -U yt-dlp fpdf2 pypdf faster-whisper; ' +
-    'if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { winget install -e --id Gyan.FFmpeg --accept-source-agreements --accept-package-agreements 2>$null }; ' +
-    'if (-not (Get-Command deno -ErrorAction SilentlyContinue)) { winget install -e --id DenoLand.Deno --accept-source-agreements --accept-package-agreements 2>$null }; ' +
-    '$d = Get-ChildItem "$HOME\\Downloads","$HOME\\Desktop","$HOME\\Documents" ' +
-    '-Recurse -Depth 3 -Directory -Filter EWI-Suite -ErrorAction SilentlyContinue | ' +
-    'Select-Object -First 1; if ($d) { & "$($d.FullName)\\Start EWI Suite (Windows).bat" } ' +
-    'else { "Could not find the EWI-Suite folder - unzip ewi-suite.zip first." }';
-
-  var CMD = { mac: MAC_CMD, linux: LINUX_CMD, win: WIN_CMD };
+  var CMD = {"mac": "bash \"$HOME/Downloads/EWI-Suite/Start EWI Suite (Mac).command\"", "linux": "bash \"$HOME/Downloads/EWI-Suite/Start EWI Suite (Linux).sh\"", "win": "& \"$HOME\\Downloads\\EWI-Suite\\Start EWI Suite (Windows).bat\""};
+  var MAC_CMD=CMD.mac;
   var LAUNCHER = { mac: "Start EWI Suite (Mac).command", linux: "Start EWI Suite (Linux).sh", win: "Start EWI Suite (Windows).bat" };
 
   function isDark() {
@@ -222,17 +195,17 @@
       '<button id="ewi-rh-x" type="button" aria-label="Close">✕</button>' +
       '<div class="hd"><div class="m" aria-hidden="true">EW</div><h2 id="ewi-rh-title">New here? Running it is easy</h2></div>' +
       '<p class="sub">Everything runs on your own computer — nothing is uploaded. You just need ' +
-      '<b>Python 3</b> (a free, one-time install from <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org</a>).</p>' +
+      '<b>Python 3.10+</b> (a free, one-time install from <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org</a>).</p>' +
       '<div class="bd">' +
         '<h3>The easy way — no typing</h3>' +
         '<ol>' +
-          '<li>Unzip the download. You get a folder called <b>EWI-Suite</b>.</li>' +
+          '<li>Extract the ZIP directly in Downloads. You get a folder called <b>EWI-Suite</b>.</li>' +
           '<li id="ewi-rh-launch">Open it and double-click the launcher for your computer.</li>' +
           '<li>A small menu opens. Type a number, press Return — your browser opens the app. Press <code>Ctrl + C</code> to stop it.</li>' +
         '</ol>' +
         '<p class="note">On macOS, the very first time, right-click (or Control-click) the launcher and choose <b>Open → Open</b> — macOS asks once for files from the internet.</p>' +
         '<h3>Prefer to type a command?</h3>' +
-        '<p class="note">This installs the current version of every tool the apps need (yt-dlp, ffmpeg and more — skipping anything you already have), finds your EWI-Suite folder, and starts the menu.</p>' +
+        '<p class="note">This opens the menu from Downloads. Type 1 for Trading. <a href="https://engineeredwithife.github.io/EWI-Suite/#ewi-run">▶ Setup tutorial</a></p>' +
         '<div id="ewi-rh-tabs" role="tablist" aria-label="Operating system">' +
           '<button id="ewi-rh-tab-mac" role="tab" type="button">macOS</button>' +
           '<button id="ewi-rh-tab-linux" role="tab" type="button">Linux</button>' +

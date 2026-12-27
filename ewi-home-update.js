@@ -107,72 +107,12 @@
     return "mac";
   }
 
-  // One line that finds the unzipped EWI-Suite folder in the usual places and
-  // starts the interactive launcher — no manual "cd" required.
-  var LAUNCH_CMD = {
-    mac:
-      'cd "$HOME" 2>/dev/null; ' +
-      'python3 -m pip install -U --user yt-dlp fpdf2 pypdf faster-whisper 2>/dev/null || ' +
-      'python3 -m pip install -U --break-system-packages yt-dlp fpdf2 pypdf faster-whisper; ' +
-      'command -v brew >/dev/null 2>&1 && { command -v ffmpeg >/dev/null 2>&1 || brew install ffmpeg; command -v deno >/dev/null 2>&1 || brew install deno; }; ' +
-      'd="$(find "$HOME/Downloads" "$HOME/Desktop" "$HOME/Documents" "$HOME" ' +
-      '-maxdepth 3 -type d -name EWI-Suite 2>/dev/null | head -n1)"; ' +
-      '[ -n "$d" ] && bash "$d/Start EWI Suite (Mac).command" || ' +
-      'echo "Could not find the EWI-Suite folder - unzip ewi-suite.zip first."',
-    linux:
-      'cd "$HOME" 2>/dev/null; ' +
-      'python3 -m pip install -U --user yt-dlp fpdf2 pypdf faster-whisper 2>/dev/null || ' +
-      'python3 -m pip install -U --break-system-packages yt-dlp fpdf2 pypdf faster-whisper; ' +
-      'command -v ffmpeg >/dev/null 2>&1 || { command -v apt-get >/dev/null 2>&1 && sudo apt-get install -y ffmpeg; command -v dnf >/dev/null 2>&1 && sudo dnf install -y ffmpeg; command -v pacman >/dev/null 2>&1 && sudo pacman -S --noconfirm ffmpeg; }; ' +
-      'd="$(find "$HOME/Downloads" "$HOME/Desktop" "$HOME/Documents" "$HOME" ' +
-      '-maxdepth 3 -type d -name EWI-Suite 2>/dev/null | head -n1)"; ' +
-      '[ -n "$d" ] && bash "$d/Start EWI Suite (Linux).sh" || ' +
-      'echo "Could not find the EWI-Suite folder - unzip ewi-suite.zip first."',
-    win:
-      'Set-Location $HOME; ' +
-      'python -m pip install -U yt-dlp fpdf2 pypdf faster-whisper; ' +
-      'if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { winget install -e --id Gyan.FFmpeg --accept-source-agreements --accept-package-agreements 2>$null }; ' +
-      'if (-not (Get-Command deno -ErrorAction SilentlyContinue)) { winget install -e --id DenoLand.Deno --accept-source-agreements --accept-package-agreements 2>$null }; ' +
-      '$d = Get-ChildItem "$HOME\\Downloads","$HOME\\Desktop","$HOME\\Documents" ' +
-      '-Recurse -Depth 3 -Directory -Filter EWI-Suite -ErrorAction SilentlyContinue | ' +
-      'Select-Object -First 1; if ($d) { & "$($d.FullName)\\Start EWI Suite (Windows).bat" } ' +
-      'else { "Could not find the EWI-Suite folder - unzip ewi-suite.zip first." }'
-  };
-  var TERMINAL_NAME = { mac: "Terminal", linux: "a terminal", win: "PowerShell" };
+  var LAUNCH_CMD = {"mac": "bash \"$HOME/Downloads/EWI-Suite/Start EWI Suite (Mac).command\"", "linux": "bash \"$HOME/Downloads/EWI-Suite/Start EWI Suite (Linux).sh\"", "win": "& \"$HOME\\Downloads\\EWI-Suite\\Start EWI Suite (Windows).bat\""};
   var LAUNCHER_FILE = {
     mac: "Start EWI Suite (Mac).command",
     linux: "Start EWI Suite (Linux).sh",
     win: "Start EWI Suite (Windows).bat"
   };
-
-  function injectRunHelpStyles() {
-    if (document.getElementById("ewi-run-styles")) return;
-    var s = document.createElement("style");
-    s.id = "ewi-run-styles";
-    s.textContent =
-      "#ewi-run .ewi-runsteps{max-width:760px;margin:20px auto 0;text-align:left;padding-left:22px}" +
-      "#ewi-run .ewi-runsteps li{margin:10px 0;line-height:1.5}" +
-      "#ewi-run code{font:600 13px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;" +
-      "background:var(--soft,#f2f2f5);border:1px solid var(--hair,#d2d2d7);border-radius:6px;padding:1px 6px}" +
-      "#ewi-run .ewi-cmdrow{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:22px}" +
-      "#ewi-run .ewi-cmdbox{flex:1 1 460px;max-width:640px;text-align:left;overflow-x:auto;" +
-      "font:600 12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;" +
-      "background:var(--soft,#f2f2f5);border:1px solid var(--hair,#d2d2d7);border-radius:12px;padding:13px 16px;color:var(--ink,#0b0b0c)}" +
-      "#ewi-run .ewi-copybtn{white-space:nowrap}" +
-      "#ewi-run .ewi-runnote{max-width:760px;margin:18px auto 0;font-size:13px;color:var(--sub,#6e6e73);text-align:left}" +
-      "#ewi-run details{max-width:760px;margin:16px auto 0;text-align:left}" +
-      "#ewi-run summary{cursor:pointer;font-weight:600;color:var(--ink,#0b0b0c)}" +
-      "#ewi-run details ul{margin:12px 0 0;padding-left:20px}" +
-      "#ewi-run details li{margin:9px 0;line-height:1.5;color:var(--sub,#6e6e73)}" +
-      "#ewi-run details li b{color:var(--ink,#0b0b0c)}";
-    document.head.appendChild(s);
-  }
-
-  var COPY_ICON =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
-    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-    '<rect x="9" y="9" width="11" height="11" rx="2"/>' +
-    '<path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
 
   function copyText(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -192,80 +132,66 @@
   }
 
   function buildRunHelp() {
-    injectStyles();
-    injectRunHelpStyles();
-    var os = osKind();
-    var cmd = LAUNCH_CMD[os];
-    var term = TERMINAL_NAME[os];
-    var launcher = LAUNCHER_FILE[os];
-
-    var sec = document.createElement("section");
-    sec.className = "band"; sec.id = "ewi-run";
-    sec.innerHTML =
-      '<div class="inner">' +
-      "<h2>New here? Running it is easy.</h2>" +
-      "<p>Everything runs on your own computer — nothing is uploaded. You just need " +
-      "Python 3 (a free, one-time install from python.org). Then pick either path below.</p>" +
-
-      "<h3 style=\"margin-top:26px\">The easy way — no typing</h3>" +
-      '<ol class="ewi-runsteps">' +
-      "<li>Unzip the download. You get a folder called <code>EWI-Suite</code>.</li>" +
-      "<li>Open it and double-click the launcher for your computer — " +
-      "<code>" + launcher + "</code>.</li>" +
-      "<li>A small menu opens. Type a number, press Return — your browser opens the app. " +
-      "Press <code>Ctrl + C</code> to stop it.</li>" +
-      "</ol>" +
-      '<p class="ewi-runnote">On <b>macOS</b>, the very first time, right-click (or Control-click) ' +
-      "the launcher and choose <b>Open</b> &rarr; <b>Open</b> — macOS asks once for files from the internet.</p>" +
-
-      "<h3 style=\"margin-top:30px\">Prefer to type a command?</h3>" +
-      "<p>Copy this, open <b>" + term + "</b>, paste it, and press Return. It installs the " +
-      "current version of every tool the apps need (yt-dlp, ffmpeg and more — skipping anything " +
-      "you already have), finds your <code>EWI-Suite</code> folder, and starts the menu for you:</p>" +
-      '<div class="ewi-cmdrow">' +
-      '<div class="ewi-cmdbox" id="ewiRunCmd" tabindex="0" aria-label="Launch command"></div>' +
-      '<button class="ewi-updbtn primary ewi-copybtn" id="ewiRunCopy" type="button" ' +
-      'aria-label="Copy the launch command">' + COPY_ICON + "Copy launch command</button>" +
-      "</div>" +
-      '<p class="ewi-updmeta" id="ewiRunMeta" role="status" aria-live="polite"></p>' +
-      '<p class="ewi-runnote">A web page can\u2019t open ' + term + " for you — that\u2019s a browser " +
-      "safety rule, not a bug — so you paste it yourself. To open " + term + ": " +
-      (os === "win"
-        ? "press the Start button, type <b>PowerShell</b>, press Enter."
-        : os === "mac"
-          ? "press <b>Cmd + Space</b>, type <b>Terminal</b>, press Return."
-          : "open your <b>Terminal</b> app from the applications menu.") + "</p>" +
-
-      "<details><summary>Something went wrong? Common fixes</summary><ul>" +
-      "<li><b>\u201Cno such file or directory\u201D</b> — you\u2019re not inside the " +
-      "<code>EWI-Suite</code> folder. Use the double-click launcher, or first run " +
-      "<code>cd ~/Downloads/EWI-Suite</code>.</li>" +
-      "<li><b>\u201Cnumber expected\u201D / \u201Cunknown sort specifier\u201D</b> — you pasted a " +
-      "note line that starts with <code>#</code>. Those are comments, not commands. Paste only the real command.</li>" +
-      "<li><b>\u201Ccommand not found: yourname@YourMac\u201D</b> — you copied your terminal\u2019s " +
-      "prompt (the text ending in % or $) along with the command. Copy just the command.</li>" +
-      "<li><b>\u201Cpython3: command not found\u201D</b> — install Python 3 from " +
-      "<b>python.org/downloads</b> (Windows: tick \u201CAdd python.exe to PATH\u201D), then try again.</li>" +
-      "<li><b>Page won\u2019t load / \u201CAddress already in use\u201D</b> — that app is already " +
-      "running in another window. Close it, or pick a different app from the menu.</li>" +
-      "</ul></details>" +
-      "</div>";
-
-    var anchor = document.getElementById("ewi-update") || document.getElementById("platforms");
-    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(sec, anchor);
-    else document.body.appendChild(sec);
-
-    var box = document.getElementById("ewiRunCmd");
-    var rmeta = document.getElementById("ewiRunMeta");
-    if (box) box.textContent = cmd;
-    document.getElementById("ewiRunCopy").addEventListener("click", function () {
-      copyText(cmd).then(function () {
-        if (rmeta) rmeta.textContent = "\u2713 Copied. Open " + term + ", paste (" +
-          (os === "mac" ? "Cmd" : "Ctrl") + " + V), and press Return.";
-      }).catch(function () {
-        if (rmeta) rmeta.textContent = "Couldn\u2019t copy automatically — select the command above and copy it manually.";
-      });
-    });
+    injectStyles()
+    const sec=document.createElement('section')
+    sec.id='ewi-run';sec.className='band'
+    sec.innerHTML=`<div class="inner">
+      <h2>Run the Suite on your computer</h2>
+      <p>Use a desktop computer with Python 3.10 or newer. The first launch may install supporting tools. Market data needs internet access.</p>
+      <div class="guide-actions"><button id="zipNow">↓ Download ZIP</button><button id="guideOpen" aria-controls="guide" aria-expanded="false">▶ Setup tutorial</button>
+      <select id="platform" aria-label="Computer"><option value="mac">macOS</option><option value="win">Windows</option><option value="linux">Linux</option></select></div>
+      <p>Extract the ZIP in Downloads. Open the <b>EWI-Suite</b> folder and double-click <b id="launchName"></b> or run this command in <b id="term"></b>.</p>
+      <div class="guide-actions line"><code id="ewiRunCmd" tabindex="0"></code><button id="ewiRunCopy">Copy launch command</button></div>
+      <small id="ewiRunMeta" role="status"></small>
+      <div id="guide" hidden>
+        <small id="counter"></small><h3 id="label"></h3><p id="explain"></p><pre id="demo"></pre>
+        <div class="guide-actions"><button id="prev">← Back</button><button id="perform"></button><button id="next">Next →</button></div>
+      </div>
+      <details><summary>Folder missing or an older menu opened?</summary><p>Keep one current folder named EWI-Suite directly inside Downloads. If the folder is nested or renamed, open the newest folder and double-click its launcher instead. On Windows, install Python with PATH enabled. If prompted for time zone data, run <code>py -3 -m pip install tzdata</code>.</p></details></div>`
+    const el=id=>sec.querySelector('#'+id)
+    document.getElementById('ewi-update').before(sec)
+    el('platform').value=osKind()
+    let n=0
+    const download=()=>document.getElementById('ewiUpdFresh').click()
+    function copy(){
+      copyText(el('ewiRunCmd').textContent).then(()=>{
+        el('ewiRunMeta').textContent='Copied. Paste in '+el('term').textContent+' and press Enter.'
+        if(n===2&&!el('guide').hidden){n++;draw()}
+      },()=>{el('ewiRunMeta').textContent='Select the command above and copy it manually.'})
+    }
+    function draw(){
+      const os=el('platform').value,mac=os==='mac',win=os==='win',term=win?'PowerShell':'Terminal'
+      el('ewiRunCmd').textContent=LAUNCH_CMD[os]
+      el('launchName').textContent=LAUNCHER_FILE[os]
+      el('term').textContent=term
+      const [title,body,preview,action]=[
+        ['Save the Suite','Download the ZIP once and wait for the browser to finish. If you already have it, choose Next.','Downloads\n  ↓  ewi-suite-…zip','Download ZIP'],
+        ['Extract and open the folder',(mac?'Double-click the ZIP in Finder. Safari may already have extracted it.':win?'Right-click the ZIP, select Extract All and choose Downloads as the destination.':'Right-click the ZIP and choose Extract Here.')+' Open EWI-Suite and check for this launcher. Keep the other files together.','Downloads / EWI-Suite\n  ↳ '+LAUNCHER_FILE[os]],
+        ['Copy the launch command','Check the selected operating system above. Copy the entire line, including the quotation marks. You can also open the launcher directly and skip to step 5.',LAUNCH_CMD[os],'Copy command'],
+        ['Open '+term+' and paste',(mac?'Press ⌘ Space, type Terminal and press Return. Paste with ⌘ V.':win?'Press the Windows key, type PowerShell and press Enter. Paste with Ctrl + V.':'Open Terminal and paste with Ctrl + Shift + V.')+' Press Enter once and wait for the menu.',term+'\n'+LAUNCH_CMD[os]],
+        ['Choose your app','Type 1 and press Enter for Trading. Leave the window open. If the browser does not open, visit http://localhost:8642/. Press Ctrl + C in the running server window to stop it.','1)  EWI Trading Command Center\n2)  All apps\n3)  Lens\n\nYour choice  ›  1  ↵']
+      ][n]
+      el('counter').textContent='SETUP   /   0'+(n+1)+' OF 05'
+      el('label').textContent=title;el('explain').textContent=body
+      el('demo').textContent=preview
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)el('demo').animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:300})
+      el('perform').hidden=!action;el('perform').textContent=action||''
+      el('perform').onclick=n===0?download:copy
+      el('prev').disabled=!n;el('next').textContent=n===4?'Finish ✓':'Next →'
+    }
+    el('zipNow').onclick=download;el('ewiRunCopy').onclick=copy
+    el('platform').onchange=()=>{el('ewiRunMeta').textContent='';draw()}
+    el('prev').onclick=()=>{n=Math.max(0,n-1);draw()}
+    el('next').onclick=()=>{if(n===4){el('guideOpen').click();el('guideOpen').focus()}else{n++;draw()}}
+    el('guideOpen').onclick=()=>{
+      const g=el('guide');g.hidden=!g.hidden;n=0;draw()
+      el('guideOpen').setAttribute('aria-expanded',String(!g.hidden))
+      el('guideOpen').textContent=g.hidden?'▶ Setup tutorial':'Close tutorial ×'
+      if(!g.hidden)g.scrollIntoView({block:'nearest'})
+    }
+    draw()
+    document.getElementById('openSetup').onclick=()=>{if(el('guide').hidden)el('guideOpen').click()}
+    if(location.hash==='#ewi-run'){el('guideOpen').click();sec.scrollIntoView()}
   }
 
   function build() {

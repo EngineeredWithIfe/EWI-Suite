@@ -263,6 +263,7 @@
   var listEl = null, radialWrap = null, hintEl = null, currentView = "grid";
 
   function setView(v, save) {
+    document.querySelectorAll(".lit").forEach(el=>el.classList.remove("lit"))
     currentView = v;
     Array.prototype.forEach.call(bar.querySelectorAll("button"), function (b) {
       var on = b.getAttribute("data-v") === v;
@@ -312,7 +313,7 @@
         '<span class="badge" style="background:' + it.color + '">' + it.initials + "</span>" +
         '<span class="meta"><h3>' + escapeHtml(it.name) + "</h3><p>" + escapeHtml(it.blurb || it.kicker) + "</p></span>" +
         chev;
-      listEl.appendChild(li);
+      lightCard(li);listEl.appendChild(li);
     });
     wireListDrag();
   }
@@ -422,9 +423,104 @@
   var radialEl = null;
   var hubTitle = null, hubSub = null;   // center readout (updated on slice hover)
 
+  let audio,volume,beat,beatNo=0,voice=0,musicButton,readout
+  const scale=[0,2,4,7,9,12,14,16,19,21]
+  function tone(note,level,seconds){
+    if(!audio||audio.state!=='running'||document.hidden)return
+    const osc=audio.createOscillator(),env=audio.createGain(),now=audio.currentTime
+    osc.frequency.value=220*2**(note/12)
+    env.gain.setValueAtTime(.0001,now)
+    env.gain.exponentialRampToValueAtTime(level,now+.035)
+    env.gain.exponentialRampToValueAtTime(.0001,now+seconds)
+    osc.connect(env).connect(volume);osc.start();osc.stop(now+seconds+.02)
+  }
+  function playBeat(){
+    if(!beat||document.hidden)return
+    let k=beatNo++%32,root=[0,4,2,3][Math.floor(k/8)]
+    if(k%8===0){tone(scale[root]-12,.09,2.7);tone(scale[root+2],.038,2.5)}
+    tone(scale[(root+[0,2,4,1,3,2,4,2][k%8]+voice)%10],k%2?.026:.044,.88)
+  }
+  function quiet(){
+    clearInterval(beat);beat=null
+    if(volume)volume.gain.setTargetAtTime(0,audio.currentTime,.03)
+    if(musicButton){musicButton.textContent='♫ Music off';musicButton.setAttribute('aria-pressed','false')}
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet()})
+  window.addEventListener('pagehide',quiet)
+  function panel(){
+    const row=document.createElement('div')
+    row.className='wheelDeck'
+    row.innerHTML='<button type="button" aria-pressed="false">♫ Music off</button><input type="range" aria-label="Music volume" min="0" max="100" value="38">'
+    musicButton=row.querySelector('button')
+    const slider=row.querySelector('input')
+    slider.oninput=()=>{if(beat)volume.gain.setTargetAtTime(slider.value/100,audio.currentTime,.02)}
+    musicButton.onclick=async()=>{
+      if(beat)return quiet()
+      try{
+        if(!audio){audio=new (window.AudioContext||window.webkitAudioContext)();volume=audio.createGain();volume.connect(audio.destination)}
+        await audio.resume()
+        if(document.hidden||beat)return
+        volume.gain.setTargetAtTime(slider.value/100,audio.currentTime,.02)
+        musicButton.textContent='♫ Music on';musicButton.setAttribute('aria-pressed','true')
+        beat=setInterval(playBeat,330);playBeat()
+      }catch{musicButton.textContent='Audio unavailable'}
+    }
+    bar.after(row)
+    readout=document.createElement('div');readout.className='wheelRead'
+
+  }
+  function lights(){
+    radialEl.insertAdjacentHTML('afterbegin','<defs><radialGradient id="spot"><stop stop-color="white" stop-opacity=".42"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient></defs>')
+    radialEl.insertAdjacentHTML('beforeend',`<g pointer-events="none" aria-hidden="true" class="lightRig">
+      <circle id="beam" r="74" fill="url(#spot)"/>
+      <circle class="track" cx="280" cy="280" r="271" stroke-width="3" stroke-dasharray="2 9" fill="none"/>
+      <circle class="orbit" cx="280" cy="280" r="81" stroke-width="2" stroke-dasharray="65 19 2 12" fill="none"/>
+      <g id="lock"><path d="M261 12 Q280 9 299 12" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M274 202 L280 193 286 202 Z" fill="currentColor" stroke="none"/></g>
+      ${Array.from({length:11},(_,j)=>'<rect class="meter" x="'+(247+6*j)+'" y="313" width="4" rx="2" height="16" stroke="none" fill="currentColor" style="animation-delay:-'+(j*133%470)+'ms"/>').join('')}
+    </g>`)
+    radialEl.onpointermove=e=>{
+      const ctm=radialEl.getScreenCTM()
+      if(!ctm)return
+      const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(ctm.inverse()),beam=radialEl.querySelector('#beam')
+      beam.setAttribute('cx',p.x);beam.setAttribute('cy',p.y)
+    }
+    dim()
+  }
+  function dim(){
+    radialEl.classList.remove('illuminated')
+    radialEl.querySelectorAll('.lit').forEach(s=>s.classList.remove('lit'))
+    readout.textContent='Hover or focus a tool for a preview. Drag to arrange.'
+    resetHub()
+  }
+  function shine(g,it,i){
+    if(radialEl.querySelector('.dragging'))return
+    dim();g.classList.add('lit')
+    radialEl.classList.add('illuminated')
+    radialWrap.style.setProperty('--hue',it.color)
+    radialEl.querySelector('#lock').setAttribute('transform','rotate('+slotDeg(i)+' 280 280)')
+    const a=slotDeg(i)*Math.PI/180,beam=radialEl.querySelector('#beam')
+    beam.setAttribute('cx',280+195*Math.sin(a));beam.setAttribute('cy',280-195*Math.cos(a))
+    setHub(it.name,it.kicker||'Open')
+    readout.textContent=it.blurb||it.name
+    voice=i%5
+    if(beat)tone(scale[items.indexOf(it)%10]+12,.072,.68)
+    if(!reduce){
+      const rig=radialEl.querySelector('.lightRig')
+      rig.querySelectorAll('.spark').forEach(s=>s.remove())
+      for(let j=0;j<9;j++){
+        const s=document.createElementNS(SVGNS,'circle'),t=a+(j-4)*.037
+        s.setAttribute('cx',280+237*Math.sin(t));s.setAttribute('cy',280-237*Math.cos(t))
+        s.setAttribute('r',1+j%3);s.setAttribute('class','spark');s.setAttribute('fill','currentColor')
+        rig.append(s)
+        s.animate([{opacity:1,transform:'translate(0,0)'},{opacity:0,transform:'translate('+45*Math.sin(t)+'px,'+(-45*Math.cos(t))+'px)'}],{duration:420+j*37}).onfinish=()=>s.remove()
+      }
+    }
+  }
+
   function buildRadial() {
     if (!radialWrap) {
       radialWrap = document.createElement("div"); radialWrap.id = "ewi-radialwrap";
+      radialWrap.append(readout)
       GRID.parentNode.insertBefore(radialWrap, GRID.nextSibling);
     }
     renderRadial();
@@ -453,7 +549,7 @@
       radialEl.setAttribute("width", R.size); radialEl.setAttribute("height", R.size);
       radialEl.setAttribute("role", "group");
       radialEl.setAttribute("aria-label", "EWI products wheel — drag a slice to rearrange");
-      radialWrap.appendChild(radialEl);
+      radialWrap.insertBefore(radialEl,readout);
     }
     R.N = Math.max(1, order.length);   // one sector per product — no empty slice
     radialEl.textContent = "";
@@ -484,7 +580,10 @@
       var lg = document.createElementNS(SVGNS, "g");
       lg.setAttribute("transform",
         "translate(" + R.cx + " " + (R.cy - labelR) + ") rotate(" + (-slotDeg(i)) + ")");
-      var lines = wrapLabel(it.name);
+      var lines = wrapLabel(it.name.replace(/^EWI /,''));
+      if(lines.length===1&&lines[0].length>10)lines=wrapLabel(it.name)
+      lg.setAttribute('transform','translate(280 95) rotate('+(slotDeg(i)>=0&&slotDeg(i)<180?-90:90)+')')
+
       lines.forEach(function (ln, li2) {
         var tx = document.createElementNS(SVGNS, "text");
         tx.setAttribute("class", "lbl");
@@ -495,15 +594,13 @@
       });
       g.appendChild(lg);
 
-      // Hover feedback: the center hub reads out the product under the cursor.
-      g.addEventListener("pointerenter", function () {
-        if (radialEl.querySelector(".slice.dragging")) return; // don't disturb a drag
-        setHub(it.name, it.kicker || "click to open");
-      });
-      g.addEventListener("pointerleave", function () {
-        if (radialEl.querySelector(".slice.dragging")) return;
-        resetHub();
-      });
+      g.setAttribute('tabindex',0);g.setAttribute('role','link');g.setAttribute('aria-label',it.name)
+      g.onfocus=g.onpointerenter=()=>shine(g,it,i)
+      g.onblur=g.onpointerleave=()=>{if(g.classList.contains('lit'))dim()}
+      g.onkeydown=e=>{
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();go(it)}
+        if(/^Arrow/.test(e.key)){e.preventDefault();radialEl.querySelectorAll('.slice')[(i+R.N+(/Right|Down/.test(e.key)?1:-1))%R.N].focus()}
+      }
       radialEl.appendChild(g);
     });
 
@@ -519,11 +616,11 @@
     hubSub.setAttribute("class", "hubsub"); hubSub.setAttribute("x", R.cx); hubSub.setAttribute("y", R.cy + 14); hubSub.textContent = "drag to arrange";
     radialEl.appendChild(hubSub);
 
-    wireRadialDrag();
+    lights();wireRadialDrag();
   }
 
   function setHub(title, sub) {
-    if (hubTitle) hubTitle.textContent = title;
+    if (hubTitle) {hubTitle.textContent=title;hubTitle.style.fontSize=Math.min(17,245/title.length)+'px'}
     if (hubSub) hubSub.textContent = sub || "";
   }
   function resetHub() { setHub("EWI", "drag to arrange"); }
@@ -561,6 +658,7 @@
         radialEl.setPointerCapture && radialEl.setPointerCapture(e.pointerId);
         window.addEventListener("pointermove", onMove);
         window.addEventListener("pointerup", onUp, { once: true });
+        window.addEventListener("pointercancel", cancelDrag, { once:true });
       });
     });
 
@@ -591,7 +689,11 @@
       }
       window.addEventListener("pointermove", onMove);
     }
+    function cancelDrag(){
+      window.removeEventListener("pointerup",onUp);moved=true;onUp()
+    }
     function onUp() {
+      window.removeEventListener("pointercancel",cancelDrag)
       window.removeEventListener("pointermove", onMove);
       var name = dragName, wasMoved = moved;
       if (dragging) { dragging.classList.remove("dragging"); dragging.style.transition = ""; }
@@ -607,10 +709,51 @@
   function cssEsc(s) { return String(s).replace(/["\\]/g, "\\$&"); }
 
   /* -------- boot ------------------------------------------------------------ */
+  function lightCard(card){
+    const it=items.find(x=>x.name===card.dataset.name)
+    const i=items.indexOf(it)
+    if(!it)return
+    card.style.setProperty('--hue',it.color)
+    const eq=document.createElement('span')
+    eq.className='equalizer';eq.setAttribute('aria-hidden','true')
+    for(let k=0;k<7;k++){
+      let tick=document.createElement('i')
+      tick.style.animationDelay=(-k*133%470)+'ms';eq.append(tick)
+    }
+    card.append(eq)
+    function move(e){
+      const r=card.getBoundingClientRect()
+      card.style.setProperty('--x',(e.clientX-r.left)+'px')
+      card.style.setProperty('--y',(e.clientY-r.top)+'px')
+    }
+    function on(e){
+      if(card.classList.contains('dragging')||card.classList.contains('lit'))return
+      card.classList.add('lit')
+      voice=i%5
+      if(beat)tone(scale[items.indexOf(it)%10]+12,.072,.68)
+      if(e.type==='pointerenter')move(e)
+      if(reduce)return
+      for(let j=0;j<9;j++){
+        const s=document.createElement('span'),a=j*2*Math.PI/9
+        s.className='glint';card.append(s)
+        s.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translate('+45*Math.cos(a)+'px,'+45*Math.sin(a)+'px)'}],{duration:400+30*j}).onfinish=()=>s.remove()
+      }
+    }
+    const off=()=>card.classList.remove('lit')
+    card.addEventListener('pointermove',move)
+    card.addEventListener('pointerenter',on)
+    card.addEventListener('focusin',on)
+    card.addEventListener('pointerleave',off)
+    card.addEventListener('focusout',off)
+    card.addEventListener('pointercancel',off)
+  }
+  panel()
+  GRID.querySelectorAll('.tile').forEach(lightCard)
+
   wireGridDrag();      // enable long-hold drag reordering on the Grid cards
   applyGridOrder();    // reflect the saved order in the Grid on first paint
-  var initial = "grid";
-  try { initial = localStorage.getItem(VIEW_KEY) || "grid"; } catch (e) {}
-  if (initial !== "grid" && initial !== "list" && initial !== "radial") initial = "grid";
+  var initial = "radial";
+  try { initial = localStorage.getItem(VIEW_KEY) || "radial"; } catch (e) {}
+  if (initial !== "grid" && initial !== "list" && initial !== "radial") initial = "radial";
   setView(initial, false);
 })();

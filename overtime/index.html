@@ -132,7 +132,7 @@ requestAnimationFrame(draw);return plot
 const $=s=>document.querySelector(s),main=$('main'),dialog=$('dialog'),rand=n=>Math.floor(Math.random()*n),stats=['wins','losses','goals','against','stops','comebacks','points'],blank=name=>({id:crypto.randomUUID(),name,...Object.fromEntries(stats.map(k=>[k,0]))}),key='kbProfiles1'
 let profiles=[blank('Player 1'),blank('Player 2')],mode=1,plot=()=>{},live=false,gen=0,phase='',start,routes,score,stops,behind,deadline,golden,team,ac,sound=true
 const valid=p=>p&&typeof p.id==='string'&&p.id.length===36&&typeof p.name==='string'&&/^[\p{L}\p{N} _.-]{1,18}$/u.test(p.name)&&p.name.trim()&&stats.every(k=>Number.isSafeInteger(p[k])&&p[k]>=0)
-try{let x=JSON.parse(localStorage.getItem(key));if(x?.length===2&&x.every(valid))profiles=x}catch{}
+try{let x=location.search==='?preview=1'?null:JSON.parse(localStorage.getItem(key));if(x?.length===2&&x.every(valid))profiles=x}catch{}
 function persist(){try{localStorage.setItem(key,JSON.stringify(profiles))}catch{$('#warn').textContent=' • Session only. Export your records.'}}
 try{plot=stadium()}catch(e){$('#warn').textContent=' • Text field view';console.warn(e)}
 function tone(f=410,d=.08){if(!sound)return;try{ac??=new AudioContext();ac.resume();let o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(f*1.28,ac.currentTime+d);g.gain.setValueAtTime(.055,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}}
