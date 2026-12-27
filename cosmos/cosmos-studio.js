@@ -77,8 +77,7 @@ const PLANETS = [
 
 // Curated real + predicted events. `type` drives the visuals; `cat` groups them
 // in the picker; `where:[lat,lon]` anchors an event to a point on Earth (a pin
-// is dropped there); `focus` frames a specific planet; `link:'trading'` opens the
-// EWI Trading Command Center. Confidence is stated honestly in each note: firm
+// is dropped there); `focus` frames a specific planet.
 // calendar mechanics (eclipses, expiries) vs. probabilistic/seasonal windows.
 const EVENTS = [
   // ── Solar & lunar (exact celestial mechanics) ──
@@ -111,10 +110,8 @@ const EVENTS = [
   // ── Geophysical (probabilistic hazard windows — NOT deterministic) ──
   { date:'2026-02-01', name:'Pacific “Ring of Fire” — elevated seismic-risk window', type:'geo', cat:'Geophysical', where:[36,140], note:'Probabilistic hazard, not a prediction of a specific quake. Earthquakes cannot be predicted to the day (state of the science).' },
   { date:'2026-05-15', name:'Cascadia tsunami-preparedness scenario', type:'geo', cat:'Geophysical', where:[45,-124], note:'Planning scenario for a megathrust event; long-term probability, not a forecast.' },
-  // ── Markets (connect to the EWI Trading Command Center) ──
-  { date:'2026-01-02', name:'Markets open — link to EWI Trading Command Center', type:'market', cat:'Markets', link:'trading', note:'Open the EWI Trading Command Center for live market context, journaling, and automation.' },
-  { date:'2026-03-20', name:'Quarterly “triple-witching” options expiry', type:'market', cat:'Markets', link:'trading', note:'Index futures & options expire together — elevated volume/volatility. Firm calendar date.' },
-  { date:'2026-06-19', name:'Mid-year index rebalancing window', type:'market', cat:'Markets', link:'trading', note:'Scheduled reconstitution flows; higher turnover near the close.' },
+  { date:'2026-03-20', name:'Quarterly “triple-witching” options expiry', type:'market', cat:'Markets', note:'Index futures & options expire together — elevated volume/volatility. Firm calendar date.' },
+  { date:'2026-06-19', name:'Mid-year index rebalancing window', type:'market', cat:'Markets', note:'Scheduled reconstitution flows; higher turnover near the close.' },
   // ── Planetary (non-Earth reactions — chemistry/physics, no biology) ──
   { date:'2026-04-03', name:'Jupiter–Io flux-tube aurora activity', type:'planetary', cat:'Planetary (non-Earth)', focus:'jupiter', note:'Io’s volcanism feeds a plasma torus; magnetospheric currents drive Jovian aurorae.' },
   { date:'2026-07-01', name:'Mars global dust-storm season onset', type:'planetary', cat:'Planetary (non-Earth)', focus:'mars', note:'Perihelion-season heating lifts dust; storms can grow to planet-encircling scale.' },
@@ -2070,11 +2067,8 @@ function jumpToEvent(i){
   if (e.type==='meteor') startMeteors();
   // drop a pin at the event's Earth location, if it has one
   if (Array.isArray(e.where)) earthPin(e.where[0], e.where[1], 0xff5a7a, e.name, true);
-  // badge (with an EWI Trading link for market events)
   eventNoteEl.style.display='block';
-  const link = e.link==='trading'
-    ? `<br><a href="${tradingURL()}" target="_blank" rel="noopener" style="color:#b7a5ff;font-weight:700;text-decoration:none">Open EWI Trading Command Center →</a>`
-    : '';
+  const link = '';
   eventNoteEl.innerHTML = (e.conf ? confChip(e.conf) : '') +
     `<b>${e.name}</b><br><span style="color:#c6cde0">${e.note}</span>${link}`;
   // frame the relevant body
@@ -2098,16 +2092,6 @@ function confChip(conf){
     `background:${c[2]};border:1px solid ${c[1]}55;margin-bottom:6px">${c[0]}</span><br>`;
 }
 
-/* Best-effort URL for the EWI Trading Command Center — works from the local
-   multi-app workspace (…/ewi-cosmos/) and falls back to the suite Home. */
-function tradingURL(){
-  try{
-    const p = location.pathname;
-    if (p.includes('/ewi-cosmos/')) return '../ewi-trading-platform/index.html';
-    if (window.EWI_TRADING_URL) return window.EWI_TRADING_URL;
-    return '../';                              // suite Home (published mirror)
-  }catch(e){ return '../'; }
-}
 
 /* meteor shower particle system */
 function startMeteors(){
@@ -3215,8 +3199,7 @@ function ecUpdateUI(){
   const play = root.querySelector('#stEcPlay'); if (play) play.textContent = ecPlaying?'⏸':'▶';
   const note = root.querySelector('#stEcNote');
   if (note){
-    const link = (!e.cosmic && e.link==='trading')
-      ? `<br><a href="${tradingURL()}" target="_blank" rel="noopener" style="color:#b7a5ff;font-weight:700;text-decoration:none">Open EWI Trading Command Center →</a>` : '';
+    const link = '';
     note.innerHTML = (e.conf?confChip(e.conf):'') + `<span style="color:#c6cde0">${e.note||''}</span>${link}`;
   }
 }
