@@ -205,7 +205,7 @@
         '</ol>' +
         '<p class="note">On macOS, the very first time, right-click (or Control-click) the launcher and choose <b>Open → Open</b> — macOS asks once for files from the internet.</p>' +
         '<h3>Prefer to type a command?</h3>' +
-        '<p class="note">This opens the menu from Downloads. Type 1 for Trading. <a href="https://engineeredwithife.github.io/EWI-Suite/#ewi-run">▶ Setup tutorial</a></p>' +
+        '<p class="note">This opens the menu from Downloads. Enter the number beside your chosen app. <a href="https://engineeredwithife.github.io/EWI-Suite/#ewi-run">▶ Setup tutorial</a></p>' +
         '<div id="ewi-rh-tabs" role="tablist" aria-label="Operating system">' +
           '<button id="ewi-rh-tab-mac" role="tab" type="button">macOS</button>' +
           '<button id="ewi-rh-tab-linux" role="tab" type="button">Linux</button>' +

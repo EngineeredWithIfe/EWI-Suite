@@ -169,7 +169,7 @@
         ['Extract and open the folder',(mac?'Double-click the ZIP in Finder. Safari may already have extracted it.':win?'Right-click the ZIP, select Extract All and choose Downloads as the destination.':'Right-click the ZIP and choose Extract Here.')+' Open EWI-Suite and check for this launcher. Keep the other files together.','Downloads / EWI-Suite\n  ↳ '+LAUNCHER_FILE[os]],
         ['Copy the launch command','Check the selected operating system above. Copy the entire line, including the quotation marks. You can also open the launcher directly and skip to step 5.',LAUNCH_CMD[os],'Copy command'],
         ['Open '+term+' and paste',(mac?'Press ⌘ Space, type Terminal and press Return. Paste with ⌘ V.':win?'Press the Windows key, type PowerShell and press Enter. Paste with Ctrl + V.':'Open Terminal and paste with Ctrl + Shift + V.')+' Press Enter once and wait for the menu.',term+'\n'+LAUNCH_CMD[os]],
-        ['Choose your app','Type 1 and press Enter for Trading. Leave the window open. If the browser does not open, visit http://localhost:8642/. Press Ctrl + C in the running server window to stop it.','1)  EWI Trading Command Center\n2)  All apps\n3)  Lens\n\nYour choice  ›  1  ↵']
+        ['Choose your app','Find your app in the menu, type its number and press Enter. For example, type 3 for Lens. Leave the window open while using the app. Press Ctrl + C in the running server window to stop it.','3)  Lens\n4)  Mind\n5)  Reel\n\nYour choice  ›  3  ↵']
       ][n]
       el('counter').textContent='SETUP   /   0'+(n+1)+' OF 05'
       el('label').textContent=title;el('explain').textContent=body
