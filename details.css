@@ -72,3 +72,6 @@ button.g2:hover{animation:heart .65s ease-in-out infinite}
 #ewi-radial.illuminated .slice:not(.lit):not(.dragging){opacity:.73}
 #ewi-radial .lbl{stroke:#0006}
 @media(max-width:520px){nav .bar{gap:12px;padding-inline:12px}}
+.wheelDeck{gap:8px;margin:8px auto 16px;padding:0 6px}
+.wheelDeck button{min-width:116px;font-size:13px;padding:9px 12px}
+@media(max-width:410px){.wheelDeck input{width:68px}.wheelDeck button{min-width:100px;font-size:12px;padding:8px}}

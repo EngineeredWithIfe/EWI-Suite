@@ -425,14 +425,14 @@
 
   let audio,volume,beat,beatNo=0,voice=0,musicButton,readout
   const scale=[0,2,4,7,9,12,14,16,19,21]
-  function tone(note,level,seconds){
+  function tone(note,level,seconds,bus=volume){
     if(!audio||audio.state!=='running'||document.hidden)return
     const osc=audio.createOscillator(),env=audio.createGain(),now=audio.currentTime
     osc.frequency.value=220*2**(note/12)
     env.gain.setValueAtTime(.0001,now)
     env.gain.exponentialRampToValueAtTime(level,now+.035)
     env.gain.exponentialRampToValueAtTime(.0001,now+seconds)
-    osc.connect(env).connect(volume);osc.start();osc.stop(now+seconds+.02)
+    osc.connect(env).connect(bus);osc.start();osc.stop(now+seconds+.02)
   }
   function playBeat(){
     if(!beat||document.hidden)return
@@ -447,27 +447,74 @@
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet()})
   window.addEventListener('pagehide',quiet)
+  let fxBus,fxButton,slider,fx=true,lastHit=-Infinity
+  try{fx=localStorage.getItem('ewi-hover-sound')!=='off'}catch{}
+  function soundLabel(){
+    fxButton.textContent=!fx?'◇ Sounds off':audio?.state==='running'?'◈ Sounds on':'▶ Enable sounds'
+    fxButton.setAttribute('aria-pressed',String(fx&&audio?.state==='running'))
+  }
+  function unlock(){
+    try{
+      if(!audio||audio.state==='closed'){
+        audio=new (window.AudioContext||window.webkitAudioContext)()
+        volume=audio.createGain();volume.gain.value=0;volume.connect(audio.destination)
+        fxBus=audio.createGain();fxBus.gain.value=fx?slider.value/100:0;fxBus.connect(audio.destination)
+        audio.onstatechange=soundLabel
+      }
+      if(audio.state!=='running')audio.resume().then(soundLabel).catch(soundLabel)
+      soundLabel()
+    }catch{fxButton.textContent='Sound unavailable'}
+  }
+  function chime(i){
+    if(!fx||document.hidden||slider.valueAsNumber===0)return
+    if(!audio)unlock()
+    if(audio?.state!=='running'||performance.now()-lastHit<45)return
+    lastHit=performance.now()
+    const note=scale[i%10]+(i>=10?7:4)
+    tone(note,.34,.42,fxBus)
+    tone(note+12,.085,.23,fxBus)
+  }
   function panel(){
     const row=document.createElement('div')
     row.className='wheelDeck'
-    row.innerHTML='<button type="button" aria-pressed="false">♫ Music off</button><input type="range" aria-label="Music volume" min="0" max="100" value="38">'
-    musicButton=row.querySelector('button')
-    const slider=row.querySelector('input')
-    slider.oninput=()=>{if(beat)volume.gain.setTargetAtTime(slider.value/100,audio.currentTime,.02)}
+    row.innerHTML='<button type="button" id="fx"></button><button id="music" type="button" aria-pressed="false">♫ Music off</button><input type="range" aria-label="Sound and music volume" min="0" max="100" value="70">'
+    musicButton=row.querySelector('#music')
+    fxButton=row.querySelector('#fx')
+    slider=row.querySelector('input')
+    soundLabel()
+    function adjust(){
+      if(!audio||!fxBus)return
+      fxBus.gain.setTargetAtTime(fx?slider.value/100:0,audio.currentTime,.01)
+      if(beat)volume.gain.setTargetAtTime(slider.value/100,audio.currentTime,.02)
+    }
+    function interaction(e){
+      if(fx&&!fxButton.contains(e.target)&&audio?.state!=='running')unlock()
+    }
+    for(const type of ['pointerdown','keydown','click','touchend'])document.addEventListener(type,interaction,{capture:true,passive:true})
+    fxButton.onclick=()=>{
+      fx=!(fx&&audio?.state==='running')
+      try{localStorage.setItem('ewi-hover-sound',fx?'on':'off')}catch{}
+      if(fx){
+        if(slider.valueAsNumber===0)slider.value='70'
+        unlock()
+        audio?.resume().then(()=>{adjust();chime(2)}).catch(soundLabel)
+      }
+      adjust();soundLabel()
+    }
+    slider.oninput=adjust
+    slider.onchange=()=>chime(2)
     musicButton.onclick=async()=>{
       if(beat)return quiet()
+      unlock()
       try{
-        if(!audio){audio=new (window.AudioContext||window.webkitAudioContext)();volume=audio.createGain();volume.connect(audio.destination)}
         await audio.resume()
         if(document.hidden||beat)return
-        volume.gain.setTargetAtTime(slider.value/100,audio.currentTime,.02)
         musicButton.textContent='♫ Music on';musicButton.setAttribute('aria-pressed','true')
-        beat=setInterval(playBeat,330);playBeat()
+        beat=setInterval(playBeat,330);adjust();playBeat()
       }catch{musicButton.textContent='Audio unavailable'}
     }
     bar.after(row)
     readout=document.createElement('div');readout.className='wheelRead'
-
   }
   function lights(){
     radialEl.insertAdjacentHTML('afterbegin','<defs><radialGradient id="spot"><stop stop-color="white" stop-opacity=".42"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient></defs>')
@@ -503,7 +550,7 @@
     setHub(it.name,it.kicker||'Open')
     readout.textContent=it.blurb||it.name
     voice=i%5
-    if(beat)tone(scale[items.indexOf(it)%10]+12,.072,.68)
+    chime(items.indexOf(it))
     if(!reduce){
       const rig=radialEl.querySelector('.lightRig')
       rig.querySelectorAll('.spark').forEach(s=>s.remove())
@@ -730,7 +777,7 @@
       if(card.classList.contains('dragging')||card.classList.contains('lit'))return
       card.classList.add('lit')
       voice=i%5
-      if(beat)tone(scale[items.indexOf(it)%10]+12,.072,.68)
+      chime(items.indexOf(it))
       if(e.type==='pointerenter')move(e)
       if(reduce)return
       for(let j=0;j<9;j++){
