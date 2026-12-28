@@ -107,7 +107,7 @@
     return "mac";
   }
 
-  var LAUNCH_CMD = {"mac": "bash \"$HOME/Downloads/EWI-Suite/Start EWI Suite (Mac).command\"", "linux": "bash \"$HOME/Downloads/EWI-Suite/Start EWI Suite (Linux).sh\"", "win": "& \"$HOME\\Downloads\\EWI-Suite\\Start EWI Suite (Windows).bat\""};
+  var LAUNCH_CMD = {"mac": "( f=$(mktemp) && trap 'rm -f \"$f\"' EXIT && curl -fsSL --retry 2 'https://engineeredwithife.github.io/EWI-Suite/downloads/find.sh?v=12682c031e91' -o \"$f\" && echo \"39cecda5ae6c6e0c6326ddc3812d3d48b9470276b24a21191a0c2d8a89a85ce3  $f\" | shasum -a 256 -c - && bash \"$f\" )", "linux": "( f=$(mktemp) && trap 'rm -f \"$f\"' EXIT && curl -fsSL --retry 2 'https://engineeredwithife.github.io/EWI-Suite/downloads/find.sh?v=12682c031e91' -o \"$f\" && echo \"39cecda5ae6c6e0c6326ddc3812d3d48b9470276b24a21191a0c2d8a89a85ce3  $f\" | sha256sum -c - && bash \"$f\" )", "win": "& { $f=New-TemporaryFile; try { Invoke-WebRequest -UseBasicParsing 'https://engineeredwithife.github.io/EWI-Suite/downloads/find.ps1?v=12682c031e91' -OutFile $f.FullName; if ((Get-FileHash -LiteralPath $f.FullName).Hash -ne 'a36ebf37439e27c56c26d89fefb0c988691aa4a044be6a0ebc1f494f4acc60b9') {throw 'Refresh Setup and copy again'}; & ([scriptblock]::Create([IO.File]::ReadAllText($f.FullName))) } finally { Remove-Item -LiteralPath $f.FullName } }"};
   var LAUNCHER_FILE = {
     mac: "Start EWI Suite (Mac).command",
     linux: "Start EWI Suite (Linux).sh",
@@ -137,10 +137,11 @@
     sec.id='ewi-run';sec.className='band'
     sec.innerHTML=`<div class="inner">
       <h2>Run the Suite on your computer</h2>
-      <p>Use a desktop computer with Python 3.10 or newer. The first launch may install supporting tools. The walkthrough is a simulation. Use the buttons below to download and copy.</p>
+      <p>Choose your computer and one setup method. Stay online for the first run. Setup checks your system and installs missing Python and app tools in your user folder. Allow several minutes.</p>
       <div class="guide-actions"><button id="zipNow">↓ Download ZIP</button><button id="guideOpen" aria-controls="guide" aria-expanded="false">▶ Watch setup</button>
       <select id="platform" aria-label="Computer"><option value="mac">macOS</option><option value="win">Windows</option><option value="linux">Linux</option></select></div>
-      <p>Extract the ZIP in Downloads. Open the <b>EWI-Suite</b> folder and double-click <b id="launchName"></b> or run this command in <b id="term"></b>.</p>
+      <p><b>Open a file</b> · Choose Download ZIP. <span id="unpack"></span> Open the extracted folder and <span id="action"></span> <b id="launchName"></b>.</p>
+      <p><b>Or use one command</b> · Skip the manual download. Copy the command, open <b id="term"></b> <span id="paste"></span> The command finds a matching copy or downloads and extracts one. <a id="inspectSetup" target="_blank" rel="noopener">Inspect setup script ↗</a></p>
       <div class="guide-actions line"><code id="ewiRunCmd" tabindex="0"></code><button id="ewiRunCopy">Copy launch command</button></div>
       <small id="ewiRunMeta" role="status"></small>
       <div id="guide" hidden>
@@ -150,7 +151,8 @@
         <div class="captionFilm" aria-live="polite"><small id="counter"></small><h3 id="label"></h3><p id="explain"></p></div>
         <div id="filmChapters"></div>
       </div>
-      <details><summary>Folder missing or an older menu opened?</summary><p>Keep one current folder named EWI-Suite directly inside Downloads. If the folder is nested or renamed, open the newest folder and double-click its launcher instead. On Windows, install Python with PATH enabled. If prompted for time zone data, run <code>py -3 -m pip install tzdata</code>.</p></details></div>`
+      <p><b>When the menu appears</b> · Type a number and press Enter. Keep the window open while you work. Press Enter there to return, then Q and Enter to quit.</p>
+      <details><summary>First launch or something went wrong?</summary><p>Only run software you trust. Respect device approval prompts. If the file opens as text, use the command above. After an interruption, reconnect and reopen the launcher. Use R and Enter in the menu to retry checks. Completed installations are reused. Keep your work outside the app folder. Repair backs up changed app files.</p><p>Use a desktop with Windows 10/11 and PowerShell, or macOS or Linux with Bash, curl, tar and unzip. Some media tools may need manual installation on less common systems.</p></details></div>`
     const el=id=>sec.querySelector('#'+id)
     document.getElementById('ewi-update').before(sec)
     el('platform').value=osKind()
@@ -158,6 +160,10 @@
       const os=el('platform').value
       el('ewiRunCmd').textContent=LAUNCH_CMD[os]
       el('term').textContent=os==='win'?'PowerShell':'Terminal'
+      el('unpack').textContent=os==='mac'?'Double-click the ZIP in Downloads if it is still compressed.':os==='win'?'Right-click the ZIP in Downloads and choose Extract All, then Extract.':'Right-click the ZIP in Downloads and choose Extract Here.'
+      el('action').textContent=os==='linux'?'choose Run in Terminal for':'double-click'
+      el('paste').textContent=os==='mac'?'using ⌘ Space, paste with ⌘ V and press Return.':os==='win'?'from Start, paste with Ctrl + V and press Enter.':'from Applications, paste with Ctrl + Shift + V and press Enter.'
+      el('inspectSetup').href='downloads/find.'+(os==='win'?'ps1':'sh')
       el('launchName').textContent=LAUNCHER_FILE[os]
       el('ewiRunMeta').textContent=''
     }

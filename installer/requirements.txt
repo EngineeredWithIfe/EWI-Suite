@@ -1,0 +1,6 @@
+yt-dlp[default]
+faster-whisper>=1.2.1
+fpdf2
+pypdf
+certifi
+tzdata

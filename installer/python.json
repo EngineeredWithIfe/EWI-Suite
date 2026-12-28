@@ -1,0 +1,16 @@
+{
+  "aarch64-apple-darwin": "608715a9847420a9928bdf8d2fb8138b85fdd688880a5f957c25513160597255",
+  "aarch64-pc-windows-msvc": "64477f2573a4acc1c61310ea50e5d02320da04c0529a61e1f93bc52325b53fcc",
+  "aarch64-unknown-linux-gnu": "377068f63325422b75679c9c1b3f9a73d5630ea545b289cfe4bc6b969dfd1c20",
+  "aarch64-unknown-linux-musl": "0525034afb43d2d55d1b56c6b8067c3d9a56f66998d16112f9063ca44e220a4c",
+  "armv7-unknown-linux-gnueabi": "f0c3cf839ea497cecdaa66a2b1a28fbabdbf7cff6579d9fbd009148898612b84",
+  "armv7-unknown-linux-gnueabihf": "31a650f456636f11d6ddf2b3eda5fb1cd4bcda836246609f69cbba4c4252376f",
+  "i686-pc-windows-msvc": "166743f5891442984e7f75b00c7ff16672cece4de6290629bb2587a273a36007",
+  "ppc64le-unknown-linux-gnu": "2e09555c71119aa51c9005f7dd9686a13e2b15ca119f8314b2e12b9eb281e2ce",
+  "riscv64-unknown-linux-gnu": "0d39cfdb2cbb5864a6a89bbad0fb60cafe1a66b365760c0d4f4e3130c55c08db",
+  "s390x-unknown-linux-gnu": "690f3bb3f15b0c597b914bb2e7e55ea5d5bbab531d6dab059aa813c232b33cb7",
+  "x86_64-apple-darwin": "c6383b7e07bfda82bde259e716b1a66b57e794601bc883c4a60a14d5685fa995",
+  "x86_64-pc-windows-msvc": "51ce1061f62891598a63d3adefd55d4e6381ac82f2d2dbc7fe352511789831da",
+  "x86_64-unknown-linux-gnu": "482ab7e324d42b0701f9ae88a8a86e9591b84a9a89d69e91d760796474609aad",
+  "x86_64-unknown-linux-musl": "0bc65be3823c51ce2d078b2c78dde841df212459401ce25a693ae7a61e1256ce"
+}

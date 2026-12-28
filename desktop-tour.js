@@ -3,7 +3,7 @@ window.setupDesktopTour=function(el,update){
  const screen=el('desktopFilm'),g=screen.getContext('2d'),guide=el('guide'),play=el('playFilm'),seek=el('seekFilm')
  const white='#fff',ink='#162138',gray='#697388',blue='#146deb',mint='#83e9c9'
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
- const starts=[0,7,16,22,29,36],names=['Download','Extract','Copy','Search','Paste','Launch']
+ const starts=[0,7,16,22,29,32.8,36],names=['Download','Extract','Copy','Search','Paste','Checks','Launch']
  let t=0,last=0,frame=0,running=false,chapter=-1,os,mac,win,term,files,cmd,launcher
  function rect(x,y,w,h,c,r=0){
    g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=c;g.fill()
@@ -72,11 +72,11 @@ window.setupDesktopTour=function(el,update){
    center(downloading?'Downloading…':'↓  Download ZIP',385,298,20,white,640)
    rect(497,265,162,51,'#eff2f7',26);center('▶ Watch setup',578,297,18,ink,600)
    rect(672,265,124,51,'#eff2f7',26);center((mac?'macOS':win?'Windows':'Linux')+'  ▾',734,297,17)
-   center('Extract the ZIP in Downloads, then run this command in '+term+'.',540,361,20,gray)
+   center('Open the extracted launcher or copy one command for '+term+'.',540,361,20,gray)
    rect(116,389,848,87,'#edf1f7',17)
-   const cut=cmd.indexOf('Start EWI')
-   text(cmd.slice(0,cut),135,422,18,ink,500,'left',true)
-   text(cmd.slice(cut),135,450,18,ink,500,'left',true)
+   text(cmd.slice(0,42)+'…',135,422,18,ink,500,'left',true)
+   text('Command preview · Copy gets the entire line',135,450,16,gray)
+
    const copied=t>=19&&t<29
    rect(693,405,253,55,copied?'#057e67':ink,27)
    center(copied?'✓  Copied':'Copy launch command',819,439,19,white,660)
@@ -117,9 +117,13 @@ window.setupDesktopTour=function(el,update){
    rect(111,73,858,52,'#293448',16);dots(145,99);center(term,540,106,19,white,650)
    const line=(v,y,c=white)=>text(v,149,y,21,c,500,'left',true)
    line(win?'PS >':'guest@desktop ~ %',175,mint)
-   if(t>=31)line(cmd,213)
-   if(t<32.8)rect(t<31?386:151+cmd.length*12.65,t<31?155:194,11,24,white)
-   else if(t<36)line('Preparing the Suite…'+'.'.repeat(Math.floor((t-32.8)*2)),270,gray)
+   if(t>=31)line(cmd.slice(0,50)+'…',213)
+   if(t<32.8)rect(t<31?386:151+51*12.65,t<31?155:194,11,24,white)
+   else if(t<36){
+     const progress=(t-32.8)/3.2
+     ;['Find, verify and extract the Suite','Check Python or install a private copy','Install missing tools and check dependencies'].forEach((msg,i)=>{if(progress*3>=i)line((progress*3>i+.85?'✓  ':'…  ')+msg,270+i*55,mint)})
+     rect(149,435,760*progress,7,mint,3)
+   }
    else{
      line('EWI Suite   /   Select an app',260,mint)
      line('3)  Lens',306);line('4)  Mind',340);line('5)  Reel',374)
@@ -146,14 +150,15 @@ window.setupDesktopTour=function(el,update){
    if(c!==chapter){
      chapter=c
      const steps=[
-       ['Download the Suite','Choose Setup on the EWI site, then Download ZIP. Wait for the transfer to finish in Downloads.'],
-       ['Open Downloads in '+files,(mac?'Double-click the ZIP. If Safari already extracted it, open the folder.':win?'Right-click the ZIP and choose Extract All. Choose Downloads.':'Right-click the ZIP and choose Extract Here.')+' Check that '+launcher+' is inside EWI-Suite.'],
-       ['Return to the setup page','Choose '+(mac?'macOS':win?'Windows':'Linux')+' and click Copy launch command. Include the quotation marks if copying manually.'],
+       ['Option A · Open a file','Choose your computer and Download ZIP. Prefer automatic extraction? Jump to Copy for option B. This animation is a demonstration.'],
+       ['Open Downloads in '+files,(mac?'Double-click the ZIP. If Safari already extracted it, open the folder.':win?'Right-click the ZIP and choose Extract All. Choose Downloads.':'Right-click the ZIP and choose Extract Here.')+(os==='linux'?' Choose Run in Terminal for ':' Double-click ')+launcher+'. Jump to Checks.'],
+       ['Option B · One command','Skip the ZIP steps. Select your computer and choose Copy launch command. The animation shortens the preview. Copy from the setup page.'],
        ['Open '+term, (mac?'Press ⌘ Space for Spotlight.':win?'Press the Windows key.':'Open the applications menu.')+' Type '+term+' and press Enter.'],
        ['Paste and run','Press '+(mac?'⌘ V':win?'Ctrl + V':'Ctrl + Shift + V')+' to paste the line. Press Enter once, then wait for the menu. The first launch can take longer.'],
-       ['Launch an app','Enter the number beside your app. Here, 3 opens Lens. Keep the terminal open while working. Press Ctrl + C in that window to stop the server.']
+       ['Wait for setup','Setup checks your OS and processor, locates or downloads the Suite, then installs missing Python and tools. Allow several minutes. Reopen to retry. Working tools are reused.'],
+       ['Launch an app','Type 3 and press Enter to open Lens. Keep this window open. Press Enter here to stop, then R to repair or Q to quit.']
      ]
-     el('counter').textContent=(mac?'macOS':win?'Windows':'Linux')+'   /   '+(c+1)+' OF 6'
+     el('counter').textContent=(mac?'macOS':win?'Windows':'Linux')+'   /   '+(c+1)+' OF '+names.length
      el('label').textContent=steps[c][0];el('explain').textContent=steps[c][1]
      Array.from(el('filmChapters').children).forEach((btn,i)=>btn.setAttribute('aria-current',String(i===c)))
    }

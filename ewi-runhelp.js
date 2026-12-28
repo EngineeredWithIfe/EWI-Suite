@@ -10,7 +10,7 @@
   if (window.__ewiRunHelp) return;
   window.__ewiRunHelp = true;
 
-  var CMD = {"mac": "bash \"$HOME/Downloads/EWI-Suite/Start EWI Suite (Mac).command\"", "linux": "bash \"$HOME/Downloads/EWI-Suite/Start EWI Suite (Linux).sh\"", "win": "& \"$HOME\\Downloads\\EWI-Suite\\Start EWI Suite (Windows).bat\""};
+  var CMD = {"mac": "( f=$(mktemp) && trap 'rm -f \"$f\"' EXIT && curl -fsSL --retry 2 'https://engineeredwithife.github.io/EWI-Suite/downloads/find.sh?v=12682c031e91' -o \"$f\" && echo \"39cecda5ae6c6e0c6326ddc3812d3d48b9470276b24a21191a0c2d8a89a85ce3  $f\" | shasum -a 256 -c - && bash \"$f\" )", "linux": "( f=$(mktemp) && trap 'rm -f \"$f\"' EXIT && curl -fsSL --retry 2 'https://engineeredwithife.github.io/EWI-Suite/downloads/find.sh?v=12682c031e91' -o \"$f\" && echo \"39cecda5ae6c6e0c6326ddc3812d3d48b9470276b24a21191a0c2d8a89a85ce3  $f\" | sha256sum -c - && bash \"$f\" )", "win": "& { $f=New-TemporaryFile; try { Invoke-WebRequest -UseBasicParsing 'https://engineeredwithife.github.io/EWI-Suite/downloads/find.ps1?v=12682c031e91' -OutFile $f.FullName; if ((Get-FileHash -LiteralPath $f.FullName).Hash -ne 'a36ebf37439e27c56c26d89fefb0c988691aa4a044be6a0ebc1f494f4acc60b9') {throw 'Refresh Setup and copy again'}; & ([scriptblock]::Create([IO.File]::ReadAllText($f.FullName))) } finally { Remove-Item -LiteralPath $f.FullName } }"};
   var MAC_CMD=CMD.mac;
   var LAUNCHER = { mac: "Start EWI Suite (Mac).command", linux: "Start EWI Suite (Linux).sh", win: "Start EWI Suite (Windows).bat" };
 
@@ -176,7 +176,7 @@
     });
     cmdBox.textContent = cmdFor(os);
     termNote.innerHTML = termHint(os);
-    launchStep.innerHTML = "Open it and double-click the launcher for your computer — <b>" + esc(launcherName(os)) + "</b>.";
+    launchStep.innerHTML = (os==="linux"?"Choose Run in Terminal for ":"Double-click ")+"<b>"+esc(launcherName(os))+"</b> in the extracted folder.";
     copyBtn.textContent = "Copy launch command";
   }
 
@@ -194,18 +194,18 @@
     modal.innerHTML =
       '<button id="ewi-rh-x" type="button" aria-label="Close">✕</button>' +
       '<div class="hd"><div class="m" aria-hidden="true">EW</div><h2 id="ewi-rh-title">New here? Running it is easy</h2></div>' +
-      '<p class="sub">Everything runs on your own computer — nothing is uploaded. You just need ' +
-      '<b>Python 3.10+</b> (a free, one-time install from <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org</a>).</p>' +
+      '<p class="sub">Stay online during setup. The launcher installs missing Python and tools in your user folder. Allow several minutes.</p>' +
+
       '<div class="bd">' +
         '<h3>The easy way — no typing</h3>' +
         '<ol>' +
-          '<li>Extract the ZIP directly in Downloads. You get a folder called <b>EWI-Suite</b>.</li>' +
+          '<li><a href="../downloads/ewi-suite.zip" download>Download the ZIP</a> and extract it. On Windows, choose Extract All.</li>' +
           '<li id="ewi-rh-launch">Open it and double-click the launcher for your computer.</li>' +
-          '<li>A small menu opens. Type a number, press Return — your browser opens the app. Press <code>Ctrl + C</code> to stop it.</li>' +
+          '<li>A small menu opens. Type a number, press Return — your browser opens the app. Press <code>Enter</code> in the menu window to stop it.</li>' +
         '</ol>' +
-        '<p class="note">On macOS, the very first time, right-click (or Control-click) the launcher and choose <b>Open → Open</b> — macOS asks once for files from the internet.</p>' +
+        '<p class="note">Keep the window open. If your launcher opens as text, try the command below.</p>' +
         '<h3>Prefer to type a command?</h3>' +
-        '<p class="note">This opens the menu from Downloads. Enter the number beside your chosen app. <a href="https://engineeredwithife.github.io/EWI-Suite/#ewi-run">▶ Setup tutorial</a></p>' +
+        '<p class="note">This finds your copy or downloads and extracts it. Enter the number beside your chosen app. <a href="https://engineeredwithife.github.io/EWI-Suite/#ewi-run">▶ Setup tutorial</a></p>' +
         '<div id="ewi-rh-tabs" role="tablist" aria-label="Operating system">' +
           '<button id="ewi-rh-tab-mac" role="tab" type="button">macOS</button>' +
           '<button id="ewi-rh-tab-linux" role="tab" type="button">Linux</button>' +
@@ -215,10 +215,7 @@
         '<button id="ewi-rh-copy" type="button">Copy launch command</button>' +
         '<p class="note">A web page can’t open your terminal for you — that’s a browser safety rule, not a bug — so you paste it yourself. <span id="ewi-rh-term"></span></p>' +
         '<details><summary>Something went wrong? Common fixes</summary><ul>' +
-          '<li><b>“no such file or directory”</b> — you’re not inside the EWI-Suite folder. Use the double-click launcher, or first run <code>cd ~/Downloads/EWI-Suite</code>.</li>' +
-          '<li><b>“number expected” / “unknown sort specifier”</b> — you pasted a note line that starts with <code>#</code>. Those are comments, not commands. Paste only the real command.</li>' +
-          '<li><b>“command not found: yourname@YourMac”</b> — you copied your terminal’s prompt (text ending in <code>%</code> or <code>$</code>) along with the command. Copy just the command.</li>' +
-          '<li><b>“python3: command not found”</b> — install Python 3 from <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org/downloads</a> (Windows: tick “Add python.exe to PATH”), then try again.</li>' +
+          '<li>Reconnect and run setup again. Enter R in the menu to repair missing tools. Only run downloads you trust.</li>' +
           '<li><b>Page won’t load / “Address already in use”</b> — that app is already running in another window. Close it, or pick a different app from the menu.</li>' +
         '</ul></details>' +
       '</div>';
