@@ -16,6 +16,6 @@ with tempfile.TemporaryDirectory() as tmp:
         out=proc.stdout.decode(errors='replace')
         print(out[-1200:],proc.stderr.decode(errors='replace')[-900:])
         assert proc.returncode==0 and 'Ready. All checks passed.' in out
-        assert '1  EWI Trading Command Center' in out and '2  All apps' in out
+        assert '2  EWI Trading Command Center (ETCC)' in out and '1  All apps' in out
         if i:assert 'Installing ' not in out and 'extracting' not in out
         else:assert 'extracting' in out and 'Getting private Python' in out

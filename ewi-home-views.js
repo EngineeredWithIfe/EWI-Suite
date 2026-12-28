@@ -442,12 +442,12 @@
     tone(scale[(root+[0,2,4,1,3,2,4,2][k%8]+voice)%10],k%2?.026:.044,.88)
   }
   const soundKey='ewi-audio-preferences-v1'
-  let fxBus,fxButton,slider,musicLevel,fx=true,music=false,lastHit=-Infinity,notice,storageError=false
+  let fxBus,fxButton,slider,musicLevel,fx=true,music=true,lastHit=-Infinity,notice,storageError=false
   function restoreAudio(){
     try{
       const prefs=JSON.parse(localStorage.getItem(soundKey)||'null')
       fx=typeof prefs?.fx==='boolean'?prefs.fx:localStorage.getItem('ewi-hover-sound')!=='off'
-      music=prefs?.music===true
+      music=prefs?.music!==false
       slider.value=Number.isFinite(prefs?.hoverLevel)?prefs.hoverLevel:70
       musicLevel.value=Number.isFinite(prefs?.musicLevel)?prefs.musicLevel:40
     }catch{storageError=true}
@@ -528,7 +528,7 @@
     const row=document.createElement('div')
     row.className='wheelDeck'
     row.innerHTML=`<div><button type="button" id="fx"></button><input type="range" aria-label="Hover volume" min="0" max="100" value="70"></div>
-    <div><button id="music" type="button" aria-pressed="false">♫ Music off</button><input type="range" aria-label="Music volume" min="0" max="100" value="40"></div>
+    <div><button id="music" type="button" aria-pressed="true">♫ Music on</button><input type="range" aria-label="Music volume" min="0" max="100" value="40"></div>
     <button id="muteAll" type="button">Mute both</button>`
     musicLevel=row.querySelector('[aria-label="Music volume"]')
     musicButton=row.querySelector('#music')

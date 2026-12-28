@@ -12,8 +12,6 @@ PY = BIN/('python.exe' if WIN else 'python')
 BASE = 'https://engineeredwithife.github.io/EWI-Suite/downloads/'
 MANIFEST = '@DIGEST@'
 APPS = []  # generated
-if sys.platform != 'darwin':
-    APPS = APPS[:-1]
 PACKAGES = {'yt_dlp':'yt-dlp[default]', 'fpdf':'fpdf2', 'pypdf':'pypdf',
             'faster_whisper':'faster-whisper>=1.2.1', 'tzdata':'tzdata', 'certifi':'certifi'}
 
@@ -193,7 +191,7 @@ def launch(apps):
 
 def menu():
     while True:
-        print('\nEWI Suite   |   Type a number and press Enter\n  1  '+APPS[0][0]+'\n  2  All apps')
+        print('\nEWI Suite   |   Type a number and press Enter\n  1  All apps\n  2  '+APPS[0][0]+' (ETCC)')
         for k,app in enumerate(APPS[1:],3):
             print(f'{k:3}  {app[0]}')
         print('  F  Flow Dictation     R  Repair     Q  Quit')
@@ -201,8 +199,8 @@ def menu():
         if choice=='q':return
         if choice=='r':setup()
         elif choice=='f':webbrowser.open((ROOT/'working-samples/02-flow-dictation/index.html').as_uri())
-        elif choice in ('2','all','a','='):launch(APPS)
-        elif choice=='1':launch(APPS[:1])
+        elif choice in ('1','all','a','='):launch(APPS)
+        elif choice in ('2','etcc'):launch(APPS[:1])
         elif choice.isdecimal() and 3<=int(choice)<=len(APPS)+1:launch([APPS[int(choice)-2]])
         else:print('Choose one of the numbers or letters above.')
 

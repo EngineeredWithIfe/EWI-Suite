@@ -109,8 +109,8 @@
 @media(prefers-reduced-motion:reduce){.last-dot svg{transition:none}}
 </style>
 <link rel="preload" as="image" href="arena.jpg">
-<link rel="stylesheet" href="details.css?v=13">
-<script defer src="secrets.js?v=15"></script>
+<link rel="stylesheet" href="details.css?v=18">
+<script defer src="secrets.js?v=18"></script>
 </head>
 <body>
 <nav><div class="bar">
@@ -131,7 +131,6 @@
 </div>
 
 <div class="grid" id="products">
-  <div class="tile blue" data-href="dock/"><div class="k">Desktop</div><h2>EWI Dock</h2><p>Review installed apps and manage local Mac shortcuts and Dock settings.</p><div class="go"><a href="dock/">Open EWI Dock →</a></div></div>
   <div class="tile blue" data-href="practice-arcade/"><div class="k">Practice</div><h2>Practice Arcade</h2><p>Practice product decisions, vocabulary and interview structure in quick rounds.</p><div class="go"><a href="practice-arcade/">Open Practice Arcade →</a></div></div>
   <div class="tile blue" data-href="folio/"><div class="k">Desktop</div><h2>EWI Folio</h2><p>Combine documents, photos and video into a single portable PDF.</p><div class="go"><a href="folio/">Open EWI Folio →</a></div></div>
   <div class="tile blue" data-href="kit/">
@@ -286,15 +285,23 @@
 
 <footer>
   <div class="tokens"><a class="rim" href="overtime/" aria-label="Overtime" title="Overtime">🏀</a>
-  <button id="timecard" aria-label="Clock in" title="Clock in">◷</button></div>
+  <button id="timecard" aria-label="Clock in" title="Clock in">◷</button>
+  <button id="bell" title="Closing bell" aria-label="Closing bell"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19h20M3 15l6-6 4 4 8-9m-6 0h6v6"/></svg></button></div>
+  <dialog id="deskDoor" aria-labelledby="deskTitle">
+    <form method="dialog"><button aria-label="Back to Suite">← EWI Suite</button></form>
+    <h2 id="deskTitle">ETCC</h2><p>EWI Trading Command Center</p>
+    <a href="http://localhost:8642/" target="_blank" rel="noopener">Open running ETCC ↗</a>
+    <p>First visit? Start the Suite on this computer. Type <b>2</b> or <b>ETCC</b> and press Enter. Keep the launcher open while you work.</p>
+    <button id="deskSetup">Show setup</button>
+  </dialog>
   <dialog id="night" aria-label="Shift Ops"><div><button type="button" autofocus aria-label="Back to EWI Suite"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>EWI Suite</button><span role="status">Clocking in…</span></div></dialog>
   EWI — Engineered With Ife™ · “Ife” [Yoruba] = <span class="love">“Love”</span> [English]<br>
   EWI Browser Cloud · EWI Flow Dictation · EWI ClipForge · EWI Reel · EWI Mosaic · EWI Cosmos · EWI Numerica · EWI Foundry · EWI Splice · EWI Pulse · EWI Decks · EWI Statica · NAVLINQ · EWI Cortex · EWI Sight · EWI Tutor
 </footer>
-<script src="ewi-switcher.js" defer></script>
+<script src="ewi-switcher.js?v=21" defer></script>
 <script src="desktop-tour.js?v=18" defer></script>
-<script src="ewi-home-update.js?v=20" defer></script>
-<script src="ewi-home-views.js?v=15" defer></script>
+<script src="ewi-home-update.js?v=21" defer></script>
+<script src="ewi-home-views.js?v=16" defer></script>
 <script>
   // ---- Theme: honor saved choice, else OS preference; persist on toggle ----
   (function(){

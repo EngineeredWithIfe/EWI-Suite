@@ -11,12 +11,12 @@ win='\n'.join('if /i "%ARCH%"=="'+arch+'" (set "EWI_TARGET='+t+'" & set "EWI_HAS
 sh=P('run.sh').read_text().replace('@HASHES@',bash).replace('@PYURL@',url).encode()
 bat=P('run.bat').read_text().replace('@WINHASHES@',win).replace('@PYURL@',url.replace('%','%%')).replace('\n','\r\n').encode()
 apps=[]
-names=['EWI Trading Command Center','Lens','Mind','Reel','Cosmos','Cut','Pulse','DJ','Forge','Grid','Matrix','Scholar','Stat','Browser Cloud','ClipForge','Folio','Dock']
-for name,port in zip(names,[8642,8720,8710,8704,8706,8709,8713,8714,8708,8705,8707,8712,8711,8701,8703,8715,8716]):
+names=['EWI Trading Command Center','Lens','Mind','Reel','Cosmos','Cut','Pulse','DJ','Forge','Grid','Matrix','Scholar','Stat','Browser Cloud','ClipForge','Folio']
+for name,port in zip(names,[8642,8720,8710,8704,8706,8709,8713,8714,8708,8705,8707,8712,8711,8701,8703,8715]):
  folder={8642:'ewi-trading-platform',8701:'working-samples/01-browser-cloud',8703:'working-samples/03-clipforge'}.get(port,'ewi-'+name.lower())
  apps.append((name,folder,'server.py' if port in (8642,8701,8703) else 'serve.py',port))
 with zipfile.ZipFile(zipfile_path) as old:
- files={n.split('/',1)[1]:old.read(n) for n in old.namelist() if not n.endswith('/') and n.startswith('EWI-Suite/')}
+ files={n.split('/',1)[1]:old.read(n) for n in old.namelist() if '/ewi-dock/' not in n and not n.endswith('/') and n.startswith('EWI-Suite/')}
 for n in ['suite-files.json','setup.py']:files.pop(n,None)
 for name,body in [('Mac).command',sh),('Linux).sh',sh),('Windows).bat',bat)]:files['Start EWI Suite ('+name]=body
 for n in ('README.txt','requirements.txt'):files[n]=P(n).read_bytes()

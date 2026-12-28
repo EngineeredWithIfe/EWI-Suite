@@ -28,7 +28,6 @@
   var APPS = [
     { name: "EWI Folio", url: u("folio/"), k: "Fo", c: "#157061" },
     { name: "Practice Arcade", url: u("practice-arcade/"), k: "Pa", c: "#157061" },
-    { name: "EWI Dock", url: u("dock/"), k: "Dk", c: "#157061" },
     { name: "EWI Kit", url: u("kit/"), k: "Kt", c: "#1758cd" },
     { name: "EWI Player", url: u("player/"), k: "Pl", c: "#4250bb" },
     { name: "EWI Home",       url: u(""),               k: "EW", c: "#1d1d1f" },
