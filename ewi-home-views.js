@@ -468,7 +468,7 @@
     fxButton.setAttribute('aria-pressed',String(fx))
     musicButton.textContent=music?'♫ Music on':'♫ Music off'
     musicButton.setAttribute('aria-pressed',String(music))
-    notice.textContent=storageError?'Browser storage unavailable. Changes apply to this tab.':(!ready&&(fx||music)?'Click or tap the page to start audio.':'')
+    notice.textContent=storageError?'Browser storage unavailable. Changes apply to this tab.':(!ready&&(fx||music)?'Browser paused audio. Click anywhere or press a key to start.':'')
     if(!ready||!music)quiet()
     if(!audio||!fxBus)return
     fxBus.gain.setTargetAtTime(ready&&fx?slider.valueAsNumber/100:0,audio.currentTime,.01)
@@ -477,22 +477,46 @@
       if(!beat){beat=setInterval(playBeat,330);playBeat()}
     }
   }
-  function unlock(){
+  let resuming=null,queuedHover=null
+  function audioChanged(){
+    syncAudio()
+    if(audio.state!=='running')return
+    resuming=null
+    const hover=queuedHover
+    queuedHover=null
+    if(hover&&performance.now()-hover.time<300)chime(hover.index)
+  }
+  function unlock(gesture=false){
     if(document.hidden||(!music&&!fx))return syncAudio()
     try{
       if(!audio||audio.state==='closed'){
         audio=new (window.AudioContext||window.webkitAudioContext)()
         volume=audio.createGain();volume.gain.value=0;volume.connect(audio.destination)
         fxBus=audio.createGain();fxBus.gain.value=0;fxBus.connect(audio.destination)
-        audio.onstatechange=syncAudio
+        resuming=null
+        audio.onstatechange=audioChanged
       }
-      if(audio.state!=='running')audio.resume().then(syncAudio).catch(syncAudio)
+      // An autoplay-blocked resume can remain pending until the first gesture.
+      if(audio.state!=='running'&&(!resuming||gesture)){
+        const request=resuming=audio.resume()
+        const settled=()=>{
+          if(request!==resuming)return
+          resuming=null
+          audioChanged()
+        }
+        request.then(settled,settled)
+      }
       syncAudio()
     }catch{notice.textContent='Audio unavailable in this browser.'}
   }
   function chime(i){
     if(!fx||document.hidden||slider.valueAsNumber===0)return
-    if(!audio)unlock()
+    if(audio?.state!=='running'){
+      queuedHover={index:i,time:performance.now()}
+      unlock()
+      if(audio?.state==='running')audioChanged()
+      return
+    }
     if(audio?.state!=='running'||performance.now()-lastHit<45)return
     lastHit=performance.now()
     const note=scale[i%10]+(i>=10?7:4)
@@ -515,16 +539,15 @@
     row.append(notice)
     function resumePrefs(){
       restoreAudio()
-      if(music)unlock()
-      else syncAudio()
+      unlock()
     }
     function interaction(e){
-      if(!row.contains(e.target)&&(fx||music)&&audio?.state!=='running')unlock()
+      if((fx||music)&&audio?.state!=='running'&&!e.repeat)unlock(true)
     }
-    for(const type of ['pointerdown','keydown','click','touchend'])document.addEventListener(type,interaction,{capture:true,passive:true})
+    for(const type of ['pointerdown','pointerup','keydown','click','touchend'])document.addEventListener(type,interaction,{capture:true,passive:true})
     function change(){
       storeAudio()
-      unlock()
+      unlock(true)
     }
     fxButton.onclick=()=>{
       fx=!fx
@@ -542,7 +565,9 @@
     }
     window.addEventListener('storage',e=>{if(e.key===soundKey||e.key===null)resumePrefs()})
     window.addEventListener('pagehide',quiet)
-    window.addEventListener('pageshow',e=>{if(e.persisted)resumePrefs()})
+    window.addEventListener('pageshow',resumePrefs)
+    window.addEventListener('focus',resumePrefs)
+    document.addEventListener('resume',resumePrefs)
     document.addEventListener('visibilitychange',()=>document.hidden?syncAudio():resumePrefs())
     resumePrefs()
     bar.after(row)
