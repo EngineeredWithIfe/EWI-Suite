@@ -80,9 +80,8 @@
  ball.addEventListener('focus',e=>{if(ball.matches(':focus-visible'))show(e)})
  for(const name of ['blur','click','pointercancel'])ball.addEventListener(name,hide)
  }
- window.wireArena=wire
- document.querySelectorAll('.rim,.last-dot,.hub').forEach(wire)
- window.addEventListener('scroll',()=>{if(!document.querySelector('.rim:hover,.last-dot:hover,.hub:hover'))hide()},{passive:true})
+ document.querySelectorAll('.rim,.last-dot').forEach(wire)
+ window.addEventListener('scroll',()=>{if(!document.querySelector('.rim:hover,.last-dot:hover'))hide()},{passive:true})
  for(const name of ['resize','blur','pagehide'])window.addEventListener(name,hide,{passive:true})
  document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()})
 })()
@@ -90,7 +89,11 @@
 ;(()=>{
  const modal=document.querySelector('#night'),status=modal.querySelector('span')
  let pending
- modal.querySelector('button').onclick=()=>modal.close()
+ modal.querySelector('button').onclick=()=>{
+   modal.close()
+   window.scrollTo({top:0,behavior:'instant'})
+   document.querySelector('header a, header button, .brand')?.focus({preventScroll:true})
+ }
  modal.onclose=()=>{pending?.abort();modal.querySelector('iframe')?.remove()}
  document.querySelector('#timecard').onclick=async()=>{
    modal.showModal()

@@ -694,10 +694,6 @@
     hubSub = document.createElementNS(SVGNS, "text");
     hubSub.setAttribute("class", "hubsub"); hubSub.setAttribute("x", R.cx); hubSub.setAttribute("y", R.cy + 14); hubSub.textContent = "drag to arrange";
     radialEl.appendChild(hubSub);
-    window.wireArena?.(hub);
-    hub.setAttribute('role','link');hub.setAttribute('tabindex','0');hub.setAttribute('aria-label','Overtime');
-    hub.addEventListener('click',()=>location.assign('overtime/'));
-    hub.addEventListener('keydown',e=>{if(e.key==='Enter')location.assign('overtime/')});
 
     lights();wireRadialDrag();
   }
