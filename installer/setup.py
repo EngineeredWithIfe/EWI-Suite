@@ -31,8 +31,13 @@ def verify_files():
     print('Restoring missing or changed Suite files. Previous versions will be backed up.')
     with tempfile.TemporaryDirectory() as folder:
         archive = Path(folder)/'repair.zip'
-        with urllib.request.urlopen(BASE+'ewi-suite.zip',timeout=45) as source, archive.open('wb') as dest:
-            shutil.copyfileobj(source,dest)
+        url=BASE+'ewi-suite.zip?v='+MANIFEST[:12]
+        if shutil.which('curl'):
+            sp.run(['curl','-q','-fL','--retry','2','--connect-timeout','15',
+                    '--max-time','120','-o',archive,url],check=True)
+        else:
+            with urllib.request.urlopen(url,timeout=45) as source, archive.open('wb') as dest:
+                shutil.copyfileobj(source,dest)
         with zipfile.ZipFile(archive) as z:
             raw=z.read('EWI-Suite/suite-files.json')
             if hashlib.sha256(raw).hexdigest()!=MANIFEST:
@@ -51,7 +56,7 @@ def verify_files():
                 if target.exists():
                     target.rename(target.with_name(target.name+'.previous-'+str(time.time_ns())))
                 target.write_bytes(data)
-                if name.endswith(('.sh','.command')):
+                if name.endswith(('.sh','.command')) or name=='ewi-lens/ocr':
                     target.chmod(0o755)
 
 
