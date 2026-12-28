@@ -28,7 +28,7 @@ files['setup.py']=setup
 with zipfile.ZipFile(zipfile_path.with_suffix('.tmp'),'w',zipfile.ZIP_DEFLATED) as z:
  for n,data in files.items():
   info=zipfile.ZipInfo('EWI-Suite/'+n)
-  info.external_attr=(0o100755 if n.endswith(('.command','.sh')) else 0o100644)<<16
+  info.external_attr=(0o100755 if n=='ewi-lens/ocr' or n.endswith(('.command','.sh')) else 0o100644)<<16
   z.writestr(info,data,compress_type=zipfile.ZIP_DEFLATED)
 zipfile_path.with_suffix('.tmp').replace(zipfile_path)
 digest=sha(zipfile_path.read_bytes())

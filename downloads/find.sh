@@ -18,7 +18,7 @@ start(){
   exit 0
 }
 echo 'Looking for EWI Suite…'
-start "$base/releases/96f1b2ce4219/EWI-Suite"
+start "$base/releases/9514d4fb35e3/EWI-Suite"
 roots=("$HOME/Downloads" "$HOME/Desktop" "$HOME/Documents")
 if command -v xdg-user-dir >/dev/null; then roots+=("$(xdg-user-dir DOWNLOAD)"); fi
 archive=''
@@ -26,22 +26,22 @@ for d in "${roots[@]}"; do
   [ -d "$d" ] && [ "$d" != "$HOME" ] || continue
   while IFS= read -r -u 3 -d '' item; do
     if [ "${item##*/}" = "$launch" ]; then start "$(dirname "$item")"
-    elif [ -z "$archive" ] && [ "$(digest "$item")" = '96f1b2ce42192081f1061e95e205deeae5c5eee09fe5b307ffd372f5aa70f684' ]; then archive=$item; fi
+    elif [ -z "$archive" ] && [ "$(digest "$item")" = '9514d4fb35e357303d866aca3366d4738cef17f702b5b0713a11d34ca4aacdfd' ]; then archive=$item; fi
   done 3< <(find "$d" -maxdepth 4 -type f \( -name "$launch" -o -iname '*ewi*suite*.zip' \) -print0 2>/dev/null)
 done
 if [ -z "$archive" ]; then
   echo 'Downloading the current Suite…'
   archive="$tmp/suite.zip"
-  curl -fL --retry 3 --connect-timeout 15 -o "$archive" 'https://engineeredwithife.github.io/EWI-Suite/downloads/ewi-suite.zip?v=96f1b2ce4219'
+  curl -fL --retry 3 --connect-timeout 15 -o "$archive" 'https://engineeredwithife.github.io/EWI-Suite/downloads/ewi-suite.zip?v=9514d4fb35e3'
 fi
 cp "$archive" "$tmp/verified.zip"
-[ "$(digest "$tmp/verified.zip")" = '96f1b2ce42192081f1061e95e205deeae5c5eee09fe5b307ffd372f5aa70f684' ] || { echo 'Download changed. Refresh the Setup page and copy its new command.'; exit 1; }
+[ "$(digest "$tmp/verified.zip")" = '9514d4fb35e357303d866aca3366d4738cef17f702b5b0713a11d34ca4aacdfd' ] || { echo 'Download changed. Refresh the Setup page and copy its new command.'; exit 1; }
 echo 'Checking and extracting files…'
 if command -v unzip >/dev/null; then unzip -qo "$tmp/verified.zip" -d "$tmp/new"
 elif command -v bsdtar >/dev/null; then mkdir "$tmp/new"; bsdtar -xf "$tmp/verified.zip" -C "$tmp/new"
 else echo 'Use Extract Here on the ZIP, then open the launcher inside.'; exit 1; fi
 mkdir -p "$base/releases"
-dest="$base/releases/96f1b2ce4219"
+dest="$base/releases/9514d4fb35e3"
 if [ -e "$dest" ]; then mv "$dest" "$dest.previous.$$.bak"; fi
 mv "$tmp/new" "$dest"
 start "$dest/EWI-Suite"

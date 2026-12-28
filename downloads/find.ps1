@@ -1,7 +1,7 @@
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $base=Join-Path $HOME '.ewi\releases'
-$dest=Join-Path $base '96f1b2ce4219'
+$dest=Join-Path $base '9514d4fb35e3'
 $launch='Start EWI Suite (Windows).bat'
 function Verified([string]$path,[string]$hash) {
     (Test-Path -LiteralPath $path -PathType Leaf) -and ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -eq $hash)
@@ -33,7 +33,7 @@ foreach ($dir in $roots) {
     }
     if (!$zip) {
         foreach ($item in (Get-ChildItem -LiteralPath $dir -File -Recurse -Depth 3 -Filter '*ewi*suite*.zip' -ErrorAction SilentlyContinue)) {
-            if (Verified $item.FullName '96f1b2ce42192081f1061e95e205deeae5c5eee09fe5b307ffd372f5aa70f684') { $zip=$item.FullName; break }
+            if (Verified $item.FullName '9514d4fb35e357303d866aca3366d4738cef17f702b5b0713a11d34ca4aacdfd') { $zip=$item.FullName; break }
         }
     }
 }
@@ -42,8 +42,8 @@ New-Item -Type Directory -Path $tmp -Force | Out-Null
 try {
     $file=Join-Path $tmp 'verified.zip'
     if ($zip) { Copy-Item -LiteralPath $zip -Destination $file }
-    else { Write-Host 'Downloading the current Suite...'; Invoke-WebRequest -UseBasicParsing 'https://engineeredwithife.github.io/EWI-Suite/downloads/ewi-suite.zip?v=96f1b2ce4219' -OutFile $file }
-    if (!(Verified $file '96f1b2ce42192081f1061e95e205deeae5c5eee09fe5b307ffd372f5aa70f684')) { throw 'Download changed. Refresh the Setup page and copy its new command.' }
+    else { Write-Host 'Downloading the current Suite...'; Invoke-WebRequest -UseBasicParsing 'https://engineeredwithife.github.io/EWI-Suite/downloads/ewi-suite.zip?v=9514d4fb35e3' -OutFile $file }
+    if (!(Verified $file '9514d4fb35e357303d866aca3366d4738cef17f702b5b0713a11d34ca4aacdfd')) { throw 'Download changed. Refresh the Setup page and copy its new command.' }
     Write-Host 'Checking and extracting files...'
     $new=Join-Path $tmp 'new'
     Expand-Archive -LiteralPath $file -DestinationPath $new
