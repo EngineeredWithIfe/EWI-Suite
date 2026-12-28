@@ -52,7 +52,7 @@
 
 // Paint a local still immediately. Only the hovered link gets a running 3D scene.
 ;(()=>{
- const ball=document.querySelector('.last-dot'),card=document.createElement('div')
+ const card=document.createElement('div')
  card.id='arenaPeek';card.setAttribute('aria-hidden','true');card.hidden=true
  const still=new Image();still.src='arena.jpg';still.alt=''
  card.append(still);document.body.append(card)
@@ -62,9 +62,9 @@
  }
  function show(e){
    if(e.pointerType==='touch'||!card.hidden)return
-   const rect=ball.getBoundingClientRect(),w=Math.min(innerWidth-28,440,innerHeight*.56),h=w*760/1080
+   const rect=e.currentTarget.getBoundingClientRect(),w=Math.min(innerWidth-28,440,innerHeight*.56),h=w*760/1080
    card.style.width=w+'px';card.style.left=Math.max(14,Math.min(innerWidth-w-14,rect.left+(rect.width-w)/2))+'px'
-   card.style.top=(rect.bottom+h+25<innerHeight?rect.bottom+14:rect.top-h-14)+'px'
+   card.style.top=Math.max(8,rect.bottom+h+25<innerHeight?rect.bottom+14:rect.top-h-14)+'px'
    card.hidden=false
    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
    const frame=document.createElement('iframe')
@@ -74,14 +74,36 @@
    frame.src='overtime/?preview=1'
    card.append(frame)
  }
+ function wire(ball){
  ball.addEventListener('pointerenter',show)
  ball.addEventListener('pointerleave',hide)
  ball.addEventListener('focus',e=>{if(ball.matches(':focus-visible'))show(e)})
  for(const name of ['blur','click','pointercancel'])ball.addEventListener(name,hide)
+ }
+ window.wireArena=wire
+ document.querySelectorAll('.rim,.last-dot,.hub').forEach(wire)
+ window.addEventListener('scroll',()=>{if(!document.querySelector('.rim:hover,.last-dot:hover,.hub:hover'))hide()},{passive:true})
  for(const name of ['resize','blur','pagehide'])window.addEventListener(name,hide,{passive:true})
  document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()})
 })()
-window.addEventListener('scroll',()=>{
- const ball=document.querySelector('.last-dot')
- if(!document.getElementById('arenaPeek').hidden&&!ball.matches(':hover'))ball.dispatchEvent(new Event('pointerleave'))
-},{passive:true})
+
+;(()=>{
+ const modal=document.querySelector('#night'),status=modal.querySelector('span')
+ let pending
+ modal.querySelector('button').onclick=()=>modal.close()
+ modal.onclose=()=>{pending?.abort();modal.querySelector('iframe')?.remove()}
+ document.querySelector('#timecard').onclick=async()=>{
+   modal.showModal()
+   status.textContent='Clocking in…'
+   const controller=pending=new AbortController()
+   try{
+     const response=await fetch('after-hours.json?v=1',{signal:controller.signal})
+     if(!response.ok)throw Error()
+     const html=await response.json()
+     if(!modal.open||controller.signal.aborted)return
+     const frame=document.createElement('iframe')
+     frame.title='Shift Ops'; frame.srcdoc=html
+     modal.append(frame); status.textContent='Shift Ops'
+   }catch(e){if(!controller.signal.aborted)status.textContent='Unable to load. Close and try again.'}
+ }
+})()

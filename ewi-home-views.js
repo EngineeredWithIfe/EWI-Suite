@@ -441,30 +441,54 @@
     if(k%8===0){tone(scale[root]-12,.09,2.7);tone(scale[root+2],.038,2.5)}
     tone(scale[(root+[0,2,4,1,3,2,4,2][k%8]+voice)%10],k%2?.026:.044,.88)
   }
-  function quiet(){
-    epoch++;clearInterval(beat);beat=null
-    if(volume)volume.gain.setTargetAtTime(0,audio.currentTime,.03)
-    if(musicButton){musicButton.textContent='♫ Music off';musicButton.setAttribute('aria-pressed','false')}
+  const soundKey='ewi-audio-preferences-v1'
+  let fxBus,fxButton,slider,musicLevel,fx=true,music=false,lastHit=-Infinity,notice,storageError=false
+  function restoreAudio(){
+    try{
+      const prefs=JSON.parse(localStorage.getItem(soundKey)||'null')
+      fx=typeof prefs?.fx==='boolean'?prefs.fx:localStorage.getItem('ewi-hover-sound')!=='off'
+      music=prefs?.music===true
+      slider.value=Number.isFinite(prefs?.hoverLevel)?prefs.hoverLevel:70
+      musicLevel.value=Number.isFinite(prefs?.musicLevel)?prefs.musicLevel:40
+    }catch{storageError=true}
   }
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet()})
-  window.addEventListener('pagehide',quiet)
-  let fxBus,fxButton,slider,musicLevel,epoch=0,fx=true,lastHit=-Infinity
-  try{fx=localStorage.getItem('ewi-hover-sound')!=='off'}catch{}
-  function soundLabel(){
-    fxButton.textContent=!fx?'Hover sound off':audio?.state==='running'?'Hover sound on':'Enable hover sound'
-    fxButton.setAttribute('aria-pressed',String(fx&&audio?.state==='running'))
+  function storeAudio(){
+    try{
+      localStorage.setItem(soundKey,JSON.stringify({fx,music,hoverLevel:slider.valueAsNumber,musicLevel:musicLevel.valueAsNumber}))
+      storageError=false
+    }catch{storageError=true}
+  }
+  function quiet(){
+    clearInterval(beat);beat=null
+    if(volume)volume.gain.setTargetAtTime(0,audio.currentTime,.015)
+  }
+  function syncAudio(){
+    const ready=audio?.state==='running'&&!document.hidden
+    fxButton.textContent=fx?'Hover sound on':'Hover sound off'
+    fxButton.setAttribute('aria-pressed',String(fx))
+    musicButton.textContent=music?'♫ Music on':'♫ Music off'
+    musicButton.setAttribute('aria-pressed',String(music))
+    notice.textContent=storageError?'Browser storage unavailable. Changes apply to this tab.':(!ready&&(fx||music)?'Click or tap the page to start audio.':'')
+    if(!ready||!music)quiet()
+    if(!audio||!fxBus)return
+    fxBus.gain.setTargetAtTime(ready&&fx?slider.valueAsNumber/100:0,audio.currentTime,.01)
+    if(ready&&music){
+      volume.gain.setTargetAtTime(musicLevel.valueAsNumber/100,audio.currentTime,.02)
+      if(!beat){beat=setInterval(playBeat,330);playBeat()}
+    }
   }
   function unlock(){
+    if(document.hidden||(!music&&!fx))return syncAudio()
     try{
       if(!audio||audio.state==='closed'){
         audio=new (window.AudioContext||window.webkitAudioContext)()
         volume=audio.createGain();volume.gain.value=0;volume.connect(audio.destination)
-        fxBus=audio.createGain();fxBus.gain.value=fx?slider.value/100:0;fxBus.connect(audio.destination)
-        audio.onstatechange=soundLabel
+        fxBus=audio.createGain();fxBus.gain.value=0;fxBus.connect(audio.destination)
+        audio.onstatechange=syncAudio
       }
-      if(audio.state!=='running')audio.resume().then(soundLabel).catch(soundLabel)
-      soundLabel()
-    }catch{fxButton.textContent='Sound unavailable'}
+      if(audio.state!=='running')audio.resume().then(syncAudio).catch(syncAudio)
+      syncAudio()
+    }catch{notice.textContent='Audio unavailable in this browser.'}
   }
   function chime(i){
     if(!fx||document.hidden||slider.valueAsNumber===0)return
@@ -485,45 +509,42 @@
     musicButton=row.querySelector('#music')
     fxButton=row.querySelector('#fx')
     slider=row.querySelector('input')
-    soundLabel()
-    function adjust(){
-      if(!audio||!fxBus)return
-      fxBus.gain.setTargetAtTime(fx?slider.value/100:0,audio.currentTime,.01)
-      if(beat)volume.gain.setTargetAtTime(musicLevel.value/100,audio.currentTime,.02)
+    notice=document.createElement('small')
+    notice.className='audioNotice'
+    notice.setAttribute('role','status')
+    row.append(notice)
+    function resumePrefs(){
+      restoreAudio()
+      if(music)unlock()
+      else syncAudio()
     }
     function interaction(e){
-      if(fx&&!fxButton.contains(e.target)&&audio?.state!=='running')unlock()
+      if(!row.contains(e.target)&&(fx||music)&&audio?.state!=='running')unlock()
     }
     for(const type of ['pointerdown','keydown','click','touchend'])document.addEventListener(type,interaction,{capture:true,passive:true})
-    fxButton.onclick=()=>{
-      fx=!(fx&&audio?.state==='running')
-      try{localStorage.setItem('ewi-hover-sound',fx?'on':'off')}catch{}
-      if(fx){
-        if(slider.valueAsNumber===0)slider.value='70'
-        unlock()
-        audio?.resume().then(()=>{adjust();chime(2)}).catch(soundLabel)
-      }
-      adjust();soundLabel()
-    }
-    slider.oninput=adjust
-    slider.onchange=()=>chime(2)
-    musicLevel.oninput=adjust
-    row.querySelector('#muteAll').onclick=()=>{
-      quiet();fx=false;adjust();soundLabel()
-      try{localStorage.setItem('ewi-hover-sound','off')}catch{}
-    }
-    musicButton.onclick=async()=>{
-      if(beat)return quiet()
-      const request=++epoch
-      if(!musicLevel.valueAsNumber)musicLevel.value=40
+    function change(){
+      storeAudio()
       unlock()
-      try{
-        await audio.resume()
-        if(document.hidden||beat||request!==epoch)return
-        musicButton.textContent='♫ Music on';musicButton.setAttribute('aria-pressed','true')
-        beat=setInterval(playBeat,330);adjust();playBeat()
-      }catch{musicButton.textContent='Audio unavailable'}
     }
+    fxButton.onclick=()=>{
+      fx=!fx
+      if(fx&&!slider.valueAsNumber)slider.value=70
+      change()
+      if(fx)audio?.resume().then(()=>chime(2)).catch(syncAudio)
+    }
+    slider.oninput=musicLevel.oninput=change
+    slider.onchange=()=>chime(2)
+    row.querySelector('#muteAll').onclick=()=>{music=fx=false;change()}
+    musicButton.onclick=()=>{
+      music=!music
+      if(music&&!musicLevel.valueAsNumber)musicLevel.value=40
+      change()
+    }
+    window.addEventListener('storage',e=>{if(e.key===soundKey||e.key===null)resumePrefs()})
+    window.addEventListener('pagehide',quiet)
+    window.addEventListener('pageshow',e=>{if(e.persisted)resumePrefs()})
+    document.addEventListener('visibilitychange',()=>document.hidden?syncAudio():resumePrefs())
+    resumePrefs()
     bar.after(row)
     readout=document.createElement('div');readout.className='wheelRead'
   }
@@ -673,6 +694,10 @@
     hubSub = document.createElementNS(SVGNS, "text");
     hubSub.setAttribute("class", "hubsub"); hubSub.setAttribute("x", R.cx); hubSub.setAttribute("y", R.cy + 14); hubSub.textContent = "drag to arrange";
     radialEl.appendChild(hubSub);
+    window.wireArena?.(hub);
+    hub.setAttribute('role','link');hub.setAttribute('tabindex','0');hub.setAttribute('aria-label','Overtime');
+    hub.addEventListener('click',()=>location.assign('overtime/'));
+    hub.addEventListener('keydown',e=>{if(e.key==='Enter')location.assign('overtime/')});
 
     lights();wireRadialDrag();
   }
