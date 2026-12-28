@@ -464,11 +464,12 @@
   }
   function syncAudio(){
     const ready=audio?.state==='running'&&!document.hidden
+    fxButton.closest('.wheelDeck').querySelector('#muteAll').textContent=fx||music?'Mute both':'Unmute both'
     fxButton.textContent=fx?'Hover sound on':'Hover sound off'
     fxButton.setAttribute('aria-pressed',String(fx))
     musicButton.textContent=music?'♫ Music on':'♫ Music off'
     musicButton.setAttribute('aria-pressed',String(music))
-    notice.textContent=storageError?'Browser storage unavailable. Changes apply to this tab.':(!ready&&(fx||music)?'Browser paused audio. Click anywhere or press a key to start.':'')
+    notice.textContent=storageError?'Browser storage unavailable. Changes apply to this tab.':(!ready&&(fx||music)?'Audio paused. Click to start, or allow sound for this site in your browser for automatic playback.':'')
     if(!ready||!music)quiet()
     if(!audio||!fxBus)return
     fxBus.gain.setTargetAtTime(ready&&fx?slider.valueAsNumber/100:0,audio.currentTime,.01)
@@ -557,7 +558,15 @@
     }
     slider.oninput=musicLevel.oninput=change
     slider.onchange=()=>chime(2)
-    row.querySelector('#muteAll').onclick=()=>{music=fx=false;change()}
+    row.querySelector('#muteAll').onclick=()=>{
+      const enable=!music&&!fx
+      if(enable){
+        if(!slider.valueAsNumber)slider.value=70
+        if(!musicLevel.valueAsNumber)musicLevel.value=40
+      }
+      music=fx=enable
+      change()
+    }
     musicButton.onclick=()=>{
       music=!music
       if(music&&!musicLevel.valueAsNumber)musicLevel.value=40
