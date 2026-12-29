@@ -69,7 +69,7 @@
     } catch (e) { return items.slice(); }
   }
   function saveOrder(list) {
-    try { localStorage.setItem(ORDER_KEY, JSON.stringify(list.map(function (i) { return i.name; }))); } catch (e) {}
+    const visible=list.slice();try { localStorage.setItem(ORDER_KEY, JSON.stringify(loadOrder().map(i=>hiddenTools.has(i.name)?i.name:visible.shift().name))); } catch (e) {}
   }
   var order = loadOrder();
 
@@ -265,7 +265,7 @@
   function setView(v, save) {
     document.querySelectorAll(".lit").forEach(el=>el.classList.remove("lit"))
     currentView = v;
-    Array.prototype.forEach.call(bar.querySelectorAll("button"), function (b) {
+    Array.prototype.forEach.call(bar.querySelectorAll("button[data-v]"), function (b) {
       var on = b.getAttribute("data-v") === v;
       b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false");
     });
@@ -273,10 +273,10 @@
     GRID.style.display = v === "grid" ? "" : "none";
     if (listEl) listEl.style.display = v === "list" ? "" : "none";
     if (radialWrap) radialWrap.style.display = v === "radial" ? "" : "none";
-    if (hintEl) hintEl.style.display = "";
+    if (hintEl) hintEl.style.display = order.length<2?"none":"";
     if (v === "grid") applyGridOrder();
     if (v === "list") buildList();
-    if (v === "radial") buildRadial();
+    if (v === "radial") {buildRadial();if(!order.length)radialWrap.style.display="none"}
     if (hintEl) hintEl.textContent = v === "grid"
       ? "Press and hold a card, then drag to reorder. Your order is saved on this device."
       : (v === "list"
@@ -641,7 +641,7 @@
 
   // A wedge centered on the top (pointing up), spanning ±(180/N)°, as a donut sector.
   function topWedgePath() {
-    var half = Math.PI / R.N;               // half sector angle
+    var half = R.N===1?Math.PI-.001:Math.PI/R.N;               // half sector angle
     var a0 = -Math.PI / 2 - half, a1 = -Math.PI / 2 + half;
     var ox0 = R.cx + R.outer * Math.cos(a0), oy0 = R.cy + R.outer * Math.sin(a0);
     var ox1 = R.cx + R.outer * Math.cos(a1), oy1 = R.cy + R.outer * Math.sin(a1);
@@ -868,5 +868,60 @@
   var initial = "radial";
   try { initial = localStorage.getItem(VIEW_KEY) || "radial"; } catch (e) {}
   if (initial !== "grid" && initial !== "list" && initial !== "radial") initial = "radial";
-  setView(initial, false);
+  const hiddenKey='ewi-home-hidden-v1', tiles=[...GRID.querySelectorAll('.tile')]
+  const edit=document.createElement('button'), picker=document.createElement('dialog'), empty=document.createElement('p')
+  edit.type='button';edit.id='editTools';edit.textContent='Edit tools';edit.setAttribute('aria-haspopup','dialog')
+  bar.append(edit)
+  empty.textContent='All tools hidden. Use Edit tools to bring them back.'
+  empty.style.textAlign='center'; empty.hidden=true;bar.after(empty)
+  picker.id='toolPicker';picker.setAttribute('aria-labelledby','toolTitle')
+  picker.innerHTML=`<h2 id="toolTitle">Your tools</h2><p>Choose what appears in Radial, Grid and List on this browser.</p><div id="toolChecks"></div><footer><button id="resetTools">Reset to default</button><button id="cancelTools">Cancel</button><button id="saveTools">Save</button></footer>`
+  document.body.append(picker)
+  css.textContent+=`
+  #ewi-viewbar{gap:10px;align-items:center;flex-wrap:wrap}
+  #editTools,#toolPicker button{font:600 14px system-ui;border:1px solid var(--hair,#ccc);border-radius:24px;background:transparent;color:inherit;cursor:pointer;padding:10px 15px}
+  #toolPicker{margin:auto;background:var(--bg,Canvas);color:var(--ink,CanvasText);border:1px solid var(--hair,#ccc);border-radius:22px;width:min(560px,94vw);max-height:86dvh;box-sizing:border-box;padding:20px;box-shadow:0 16px 65px #0003}
+  #toolPicker[open]{display:flex;flex-direction:column;gap:12px}
+  #toolPicker::backdrop{background:#06132788;backdrop-filter:blur(5px)}
+  #toolPicker h2{margin:0;font:650 24px system-ui;letter-spacing:-.6px}
+  #toolPicker p{font:14px/1.45 system-ui;margin:0}
+  #toolChecks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));overflow:auto;overscroll-behavior:contain;gap:5px}
+  #toolChecks label{display:flex;align-items:center;gap:10px;cursor:pointer;background:color-mix(in srgb,currentColor 5%,transparent);border-radius:10px;padding:12px;font:550 14px system-ui}
+  #toolChecks input{appearance:auto;accent-color:#2264dc;width:19px;height:19px;margin:0;flex:none}
+  #toolPicker footer{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0 0;margin:0;border:0;justify-content:flex-end}
+  #toolPicker #saveTools{background:#2059ca;color:white}
+  #toolPicker #resetTools{margin-right:auto;padding-inline:4px;border:0}
+  `
+  let hiddenTools=new Set()
+  function readTools(){try{hiddenTools=new Set(JSON.parse(localStorage.getItem(hiddenKey)||'[]'))}catch{}}
+  function syncTools(){
+    order=loadOrder().filter(it=>!hiddenTools.has(it.name))
+    tiles.forEach(tile=>{if(hiddenTools.has(tile.dataset.name))tile.remove();else GRID.append(tile)})
+    empty.hidden=!!order.length
+    edit.textContent=order.length===items.length?'Edit tools':'Edit tools · '+order.length+'/'+items.length
+    if(readout)readout.textContent=''
+    setView(currentView,false)
+  }
+  edit.onclick=()=>{
+    const box=picker.querySelector('#toolChecks');box.replaceChildren()
+    for(const it of loadOrder()){
+      const row=document.createElement('label'),check=document.createElement('input')
+      check.type='checkbox';check.value=it.name;check.checked=!hiddenTools.has(it.name)
+      row.append(check,it.name);box.append(row)
+    }
+    picker.showModal();box.scrollTop=0
+  }
+  picker.querySelector('#cancelTools').onclick=()=>picker.close()
+  function commitTools(reset){
+    hiddenTools=new Set(reset?[]:[...picker.querySelectorAll('input:not(:checked)')].map(x=>x.value))
+    let saved=true
+    try{if(reset)localStorage.removeItem(ORDER_KEY);localStorage.setItem(hiddenKey,JSON.stringify([...hiddenTools]))}catch{saved=false}
+    picker.close();syncTools()
+    if(!saved)hintEl.textContent='Browser storage unavailable. Changes apply to this tab only.'
+  }
+  picker.querySelector('#resetTools').onclick=()=>commitTools(true)
+  picker.querySelector('#saveTools').onclick=()=>commitTools(false)
+  window.addEventListener('storage',e=>{if([hiddenKey,ORDER_KEY,null].includes(e.key)){readTools();syncTools()}})
+  readTools();currentView=initial;syncTools()
+
 })();
