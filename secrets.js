@@ -110,12 +110,3 @@
    }catch(e){if(!controller.signal.aborted)status.textContent='Unable to load. Close and try again.'}
  }
 })()
-;(()=>{
- const desk=document.getElementById('deskDoor')
- document.getElementById('bell').onclick=()=>desk.showModal()
- document.getElementById('deskSetup').onclick=()=>{
-   desk.close()
-   document.getElementById('ewi-run').scrollIntoView({block:'center'})
-   document.getElementById('platform').focus({preventScroll:true})
- }
-})()

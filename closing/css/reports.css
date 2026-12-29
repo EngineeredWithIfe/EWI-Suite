@@ -1,0 +1,17 @@
+:root{--paper:#f6f5f2;--surface:#fffefa;--ink:#172339;--secondary:#586478;--line:#d9dce4;--link:#2258ad;--loss:#ad3c33;color-scheme:light}
+:root[data-theme=dark]{--paper:#12151b;--surface:#1b2029;--ink:#f3f1e9;--secondary:#b1bbca;--line:#363f50;--link:#98c1ff;--loss:#ff998a;color-scheme:dark}
+html body{background:var(--paper);color:var(--ink);font:16px/1.6 system-ui;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+body :is(article,section,details,table,th,button,input,select,textarea,nav,.card,.panel,.badge){background:var(--surface);color:var(--ink);border-color:var(--line);border-radius:7px;max-width:100%}
+body :is(p,small,label,li,td,summary,.muted,.note){color:var(--secondary);border-color:var(--line)}
+body :is(a,b,strong,output,.good,.up,.pos){color:var(--link)}
+body :is(.bad,.down,.neg){color:var(--loss)}
+body :is(h1,h2,h3){font-family:Georgia,serif;font-weight:400;letter-spacing:-.03em;color:var(--ink)}
+body .reportbar{display:flex;align-items:center;justify-content:space-between;padding:0 0 16px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.reportbar a{font:700 19px Georgia,serif;text-decoration:none}
+.reportbar button{font:14px system-ui;border:1px solid var(--line);padding:9px 15px;cursor:pointer}
+@media print{.reportbar{display:none}}
+:root{--band:#edeff5}
+:root[data-theme=dark]{--band:#263144}
+.reportbar a{white-space:nowrap}
+.reportbar button{width:auto;margin:0}
+body :is(select,textarea,input){color:var(--ink)}

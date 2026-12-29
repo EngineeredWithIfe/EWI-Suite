@@ -1,0 +1,99 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>From plan to paper trade • ETCC</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:18px;max-width:1180px;font:16px/1.48 system-ui;color:#f7f2e9;background:#101927}a{color:#efcd92}header,nav,.bar,.row,.dock{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}h1,h2{font:normal clamp(24px,4vw,40px) Georgia;margin:14px 0}button,select{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #566578;background:#1c293b;color:white;cursor:pointer}button:hover,button.on{background:#efcd92;color:#112236}main{display:grid;grid-template-columns:minmax(0,1fr) 255px;gap:22px}.screen{position:relative;background:#45628b;overflow:hidden;border-radius:12px;color:#13213a;container-type:inline-size}.mountains{position:absolute;inset:0;background:#223956;clip-path:polygon(0 85%,25% 32%,54% 67%,78% 18%,100% 55%,100% 100%,0 100%)}.bar{background:#dce3ecdb;position:relative;font-size:2cqw;padding:.6cqw 2cqw}.win{margin:3% auto 2%;width:91%;position:relative;border-radius:1.4cqw;background:#fffcf6;box-shadow:0 2cqw 5cqw #09193399;overflow:hidden}.title{background:#e5e6e9;padding:1cqw;font:bold 2.2cqw system-ui}.lights{letter-spacing:.3cqw;color:#e86154;text-shadow:2.5cqw 0 #e3a740,5cqw 0 #6e91af;margin-right:7cqw}.page{padding:2cqw 4cqw 3cqw}.row{border-bottom:1px solid #dedbd7;padding:1.1cqw;font-size:2.4cqw;gap:0}.row b{font-variant-numeric:tabular-nums}.focus{background:#fae3b6;outline:2px solid #ba7b13;border-radius:4px}.page h2{font-size:3.6cqw;margin:0 0 1.5cqw}.dock{width:max-content;position:relative;background:#fff5;border-radius:1.6cqw;margin:1cqw auto;padding:.6cqw;gap:1cqw}.dock b{font-size:2.2cqw;background:#fffcf6;border-radius:1cqw;padding:.6cqw 1.3cqw}.dock b.active{transform:translateY(-.7cqw);background:#efcd92}.arrow{position:absolute;width:3.5cqw;filter:drop-shadow(1px 2px 1px #0007);transition:top 1s,left 1s;pointer-events:none}.pulse{animation:pulse .45s 1s 2}@keyframes pulse{50%{transform:scale(.75)}}.intro{animation:show .48s}@keyframes show{from{opacity:.2;transform:translateY(8px)}}.chart{width:100%;height:24cqw;display:block}.film{display:block;width:100%;accent-color:#f2c67e;margin:16px 0}#caption{font:normal clamp(19px,2.4vw,25px)/1.45 Georgia;margin:18px 0;min-height:4.5em}aside button{text-align:left;width:100%;margin:3px 0;font-size:14px}small,footer{color:#b6c5db}details{margin:20px 0;padding:12px;background:#1c293b;border-radius:8px}summary{cursor:pointer}input[type=number]{width:78px;font:inherit;padding:6px}footer{margin:24px auto;font-size:14px}nav{justify-content:flex-start;font-size:14px}#clock{margin-left:auto}
+@media(max-width:820px){main{display:block}body{padding:12px}.row{font-size:3.1cqw;padding:1.55cqw}.title,.bar{font-size:2.8cqw}.page h2{font-size:4.3cqw}.win{width:96%}.page{padding:2cqw}.arrow{width:5cqw}aside{display:grid;grid-template-columns:1fr 1fr;gap:4px}aside button{padding:7px}.chart{height:32cqw}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style><header><a href="index.html#plan">← Daily plan</a><small>ETCC &nbsp; / &nbsp; PAPER LAB &nbsp; · &nbsp; 12 MIN</small></header>
+<h1>From daily plan to paper trade</h1><main><article>
+<div class=screen id=mac><div class=mountains></div><div class=bar><strong id=menu></strong><span>File　Edit　View　Window</span><span>◒　▰　<span id=now></span></span></div><div class=win id=win></div><div class=dock id=dock></div>
+<svg viewBox="0 0 26 35" class=arrow id=pointer><path fill="#142339" stroke="white" stroke-width="2" d="M2 2L23 21H14L20 31L14 34L9 23L2 30Z"/></svg></div>
+<input type=range min=0 max=720 value=0 class=film id=seek aria-label="Playback position in seconds">
+<nav><button id=prev aria-label="Previous step">−15s</button><button id=play class=on>▶ Play</button><button id=next aria-label="Next step">+15s</button><select id=rate aria-label=Speed><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>2</option></select>× <button id=voice>Voice off</button><output id=clock></output></nav>
+<p id=caption></p><small id=statusText></small>
+<details><summary>Practice • size a different position</summary><p>Entry $52. Stop $50.50. Planned risk $35. Spending cap $1,040. What is the largest whole-share order that fits both limits before costs?</p><input type=number id=qty aria-label=Shares min=0><button id=check>Check shares</button><p id=result></p></details>
+</article><aside id=list></aside></main>
+<footer>Fictional walkthrough • No broker connection. Day trading can lead to substantial losses. Never use essential funds for this exercise. Web prices can be delayed. Local voice availability varies by device.<p>Further reading &nbsp; <a href="https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/types-orders">SEC orders</a> · <a href="https://www.investor.gov/introduction-investing/getting-started/asset-allocation">Asset allocation</a> · <a href="https://syndication.finra.org/content/frequent-intraday-trading-understanding-basics">FINRA intraday guide</a> · <a href="https://www.schwab.com/learn/story/how-to-read-stock-charts-and-trading-patterns">Schwab charts</a></p></footer>
+<script>
+const chapters=[
+['Open a plan','ETCC','09:00','Settings|Paper capital · $10,000|Start with a separate practice balance. Open Settings and enter ten thousand dollars. We’ll use two independent examples so an investment never borrows cash from our day trade.',
+'Market scan|Delayed · check date|Check the data timestamp and the exchange calendar. A weekend, holiday or stale quote can make the next date misleading. Hold off if the session is wrong.',
+'Daily Investment Plan|Generate Plan|Open the plan tab. Once scanning finishes, generate a plan. Read the intended session before you compare today’s candidates with yesterday’s results.',
+'Export (PDF)|Save as PDF|Choose Export PDF. In the Mac print panel, open PDF and choose Save as PDF. Name the file with the trading date. Keep that original forecast.'],
+['Read the PDF','Preview','09:04','For trading day|Sample · all times ET|Open the saved document in Preview. Search for the trading day and confirm the time zone. Compare it with your broker’s session clock before interpreting a window.',
+'Cash reserve|$2,000|Subtract the example reserve from ten thousand. Eight thousand is the ceiling for deployment in this exercise. Keeping more cash remains an option.',
+'Market regime|54% above 50-day mean|Here fifty-four out of every hundred eligible stocks are above their fifty-session average. Breadth describes participation. It cannot tell us which stock will rise.',
+'Long-term / Intraday|Separate decisions|Mark the two sections. For an investment, write what should change over quarters. For an intraday idea, write what must happen before the session ends.'],
+['Challenge a forecast','ETCC','09:08','SAMPLE|Score 78 / 100|Find the matching symbol and horizon. A score of seventy-eight ranks this example under the model’s rules. Calling it a seventy-eight percent chance of profit would require calibration.',
+'Confidence|Check coverage|Look for missing inputs. Compare the quote with a time-stamped independent source. A high confidence label cannot repair a stale price or missing news.',
+'Report card|6 wins · 4 losses|Suppose six wins earned one dollar each and four losses cost two dollars each. That is sixty percent accuracy and a two-dollar loss before costs.',
+'Benchmark|Same window + costs|Compare a forecast against a simple baseline on dates excluded from development. Match holding periods and costs. A handful of wins leaves considerable uncertainty.'],
+['Build an investment','Preview','09:12','Long-term buys|SAMPLE · $100|Read the thesis aloud. Suppose repeat orders are growing. Check the latest filing for actual repeat demand, margins and debt. Write down what would disprove that story.',
+'Allocation|$500 · 5 shares|Five hundred dollars divided by one hundred gives five whole shares. That’s five percent of our starting balance. A higher quote may reduce the quantity.',
+'Sector exposure|Already held · $1,700|Add existing exposure first. Seventeen hundred plus five hundred is twenty-two hundred. If our fictional sector cap is two thousand, only three hundred fits.',
+'12-month target|Review assumptions|Ask what revenue and valuation the target requires. Test a downside scenario too. If the assumptions fail, the target alone gives no reason to hold.'],
+['Stage a paper buy','Paper ticket','09:16','Account|Simulation · cash|Use a paper account. Confirm the ticker, currency and buy side. We’ll reduce the investment to three shares to respect the sector limit we just found.',
+'Order|Buy 2 · limit $100|Enter two shares with a maximum price of one hundred. A buy limit can fill lower, partially, or never. A market order prioritizes execution and leaves the price uncertain.',
+'Duration|Day · regular session|Review the expiration and session. If one share fills, record only one. Check open orders before submitting another ticket so you don’t double the order.',
+'Remaining tranche|1 share · conditional|Assume both filled. Leave one share for a later review of the thesis and total exposure. A falling price alone does not activate that second purchase.'],
+['Read a candle','Chart','09:35','Open|$100 · 09:30 ET|Switch to an independent intraday example. Select a five-minute chart. The first trade of our interval is one hundred. Watch the body build from that opening price.',
+'High|$104 · upper wick|Trades reached one hundred four. The thin line above the body marks prices above both the open and close. It does not reveal who traded or why.',
+'Low|$98 · lower wick|The lowest trade was ninety-eight. The lower wick extends two dollars below the open. We cannot infer whether the high or low happened first from this finished bar.',
+'Close|$103 · range $6|The close is one hundred three. The body spans three dollars. The total range is six. The upper wick is one dollar. Compare all three measurements.'],
+['Test the next bar','Chart','09:40','Open|$103|The next interval opens where the prior bar closed. That continuity is incidental. A gap can occur between bars, especially when trading resumes after a halt.',
+'High|$105|Price exceeded the previous high by one dollar. Imagine buying solely because of that print. What evidence would convince you that the move actually held?',
+'Low|$99|Price also traded down to ninety-nine. The same bar crossed several levels. A backtest using only these candles cannot prove the order in which your exits triggered.',
+'Close|$100 · down $3|The close is below the open. This body runs from one hundred three down to one hundred. A long upper wick can prompt investigation, but cannot predict the next bar.'],
+['Wait for a setup','Preview','09:45','Timesheet|09:45–10:15 ET|Read the setup, entry window and exit conditions together. We’ll simulate a pullback that must reclaim one hundred. The clock alone never authorizes entry.',
+'Quote check|$99.65 / $100.35|The bid and ask differ by seventy cents. Crossing that spread twice in opposite directions at unchanged quotes costs seventy cents per share. Our example rejects this spread.',
+'Stand aside|Expired or stale|Skip if data is delayed, the spread remains wide or the window closes. Record the reason. Never retrofit a successful entry once the move is visible.',
+'Alternate scenario|$99.99 / $100.00|Now replay with a fresh simulated quote, a completed reclaim and a narrow spread. The setup passes our example filters. Size the risk before building a ticket.'],
+['Size the risk','Paper ticket','09:50','Entry / stop|$100 / $98|Subtract the planned exit from the entry. Two dollars per share is our modeled downside before fees and execution differences. A gap can increase the loss.',
+'Loss budget|$25 ÷ $2|Divide twenty-five dollars of planned risk by two dollars per share. Round twelve and a half down to twelve. Thirteen shares would exceed the budget.',
+'Cash limit|$1,200 ÷ $100|Twelve shares also fit the separate twelve-hundred-dollar spending cap. Choose the smaller of the risk and cash limits. Reduce again if reserving room for costs.',
+'Target|$104 · 2R|Four dollars upside versus two dollars downside gives two units of potential reward per unit of planned risk. This ratio says nothing about how often either exit occurs.'],
+['Review the ticket','Paper ticket','09:54','Buy limit|12 shares × $100|Read the preview line by line. Confirm simulation mode, symbol, buy direction, quantity, limit, expiration and session. Stop if the estimated cost exceeds the cash cap.',
+'Partial fill|7 filled · 5 open|Only seven shares filled. Cancel the remaining five and wait for confirmation. Recheck executions because another fill may arrive while cancellation is pending.',
+'Protective sell|7 shares · stop $98|Match the protective quantity to the confirmed position. A triggered stop becomes a market order. A stop-limit controls the acceptable price but can leave the position open.',
+'Linked exits|Verify cancellation|If your simulator supports linked exits, verify the other order cancels after a fill. Otherwise monitor both manually. An extra sell can create unintended exposure.'],
+['Reconcile exits','Paper ticket','10:13','Winning path|7 × ($104 − $100)|Assume all seven sell at the target. Gross profit is twenty-eight dollars. With one dollar total simulated costs, net profit is twenty-seven. Verify zero shares remain.',
+'Gap path|7 × ($97 − $100)|Rewind to the same entry. A gap leads to a ninety-seven-dollar stop fill. The twenty-one-dollar gross loss exceeds the fourteen dollars planned on seven shares.',
+'Time exit|7 × ($100.20 − $100)|Try a third branch. Neither exit triggers. At the planned cutoff, close at one hundred dollars and twenty cents. After one dollar of costs only forty cents remain.',
+'End of session|0 shares · 0 orders|Choose one branch for the journal. Confirm the position and open orders separately. Do not turn an intraday loss into an overnight holding just to avoid recording it.'],
+['Grade the decision','ETCC','17:10','Forecast journal|Original PDF + horizon|Return to the original prediction. Keep the investment review separate from the intraday result. A same-day price move cannot grade a twelve-month thesis.',
+'Execution log|7 shares · net +$27|For the winning branch record the actual simulated fills, costs and net result in your own log. A model’s open-to-close return measures a different outcome.',
+'Process check|Was the setup valid?|Score rule adherence separately from profits. Count skipped signals and record their reasons. Review average gains, average losses and drawdowns over multiple independent sessions.',
+'Next practice|Change one assumption|Open the sizing exercise below. Try a smaller spending cap, then explain which limit controls your quantity. Repeat on another saved plan before evaluating any real decision.']
+]
+const $=s=>document.getElementById(s),fmt=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0')
+let pos=0,beat=-1,running=false,narrate=false,last=0
+function chart(i,j){
+let s='<svg viewBox="0 0 360 132" class=chart>'
+for(let y=0;y<=7;y++)s+='<path stroke="#dedde0" d="M36 '+(12+15*y)+'h320"/><text font-size="10" y="'+(15+15*y)+'" x="6">'+(105-y)+'</text>'
+;[[100,104,98,103],[103,105,99,100]].slice(0,i-4).forEach(([o,h,l,c],k)=>{
+let x=125+k*120,Y=n=>12+(105-n)*15,col=k?'#ae4f38':'#285697'
+s+='<g stroke="'+col+'" stroke-width="2"><path d="M'+x+' '+Y(h)+'V'+Y(l)+'"/><rect fill="'+col+'" x="'+(x-18)+'" y="'+Y(Math.max(o,c))+'" width="36" height="45"/></g>'
+if(k===i-5)s+='<circle cx="'+(x+([0,3].includes(j)?18:0))+'" cy="'+Y([o,h,l,c][j])+'" r="6" stroke="#b77912" stroke-width="3" fill="#fff4cf"/>'
+});return s+'</svg>'}
+function stopVoice(){if(window.speechSynthesis)speechSynthesis.cancel()}
+function say(){stopVoice();if(narrate&&running){let u=new SpeechSynthesisUtterance($('caption').textContent);u.voice=speechSynthesis.getVoices().find(v=>v.localService&&/^en/.test(v.lang))||null;if(!u.voice){$('voice').textContent='No local English voice';narrate=false;return}u.rate=Number($('rate').value);speechSynthesis.speak(u)}}
+function draw(){
+$('seek').value=pos;$('clock').textContent=fmt(pos)+' / 12:00'
+let b=Math.min(47,Math.floor(pos/15));if(beat===b)return;beat=b
+let i=Math.floor(b/4),j=b%4,[title,app,time,...steps]=chapters[i],rows=steps.map(s=>s.split('|'))
+$('menu').textContent='◆  '+app;$('now').textContent=time+' ET';$('dock').innerHTML=['ETCC','Preview','Chart','Paper ticket'].map(x=>'<b class="'+(app===x?'active':'')+'">'+x+'</b>').join('')
+$('win').innerHTML='<div class=title><span class=lights>●</span>'+ (app==='Preview'?'Daily plan.pdf':app)+'　/　SAMPLE · Simulation</div><div class="page '+(!j?'intro':'')+'"><h2>'+title+'</h2>'+([5,6].includes(i)?chart(i,j):'')+rows.map(([l,v],k)=>'<div class="row '+(j===k?'focus':'')+'"><span>'+l+'</span><b>'+v+'</b></div>').join('')+'</div>'
+$('caption').textContent=rows[j][2];$('statusText').textContent='Chapter '+(i+1)+' of 12   /   '+title+'   ·   Step '+(j+1)+' of 4'
+Array.from($('list').children).forEach((a,k)=>a.classList.toggle('on',k===i))
+aim();say()
+}
+function aim(){const p=$('pointer'),r=document.querySelector('.focus').getBoundingClientRect(),s=$('mac').getBoundingClientRect();p.style.left=(r.left-s.left+r.width*.44)+'px';p.style.top=(r.top-s.top+r.height*.52)+'px';p.classList.remove('pulse');void p.offsetWidth;p.classList.add('pulse')}
+function go(n){pos=Math.max(0,Math.min(720,n));if(pos===720)toggle(false);draw()}
+function toggle(v){running=v;if(v&&pos>=720)go(0);last=performance.now();$('play').textContent=v?'Ⅱ Pause':pos>=720?'↻ Replay':'▶ Play';say()}
+chapters.forEach(([t],i)=>{let b=document.createElement('button');b.textContent=fmt(i*60)+'  '+t;b.onclick=()=>{go(i*60);if(innerWidth<=820)$('mac').scrollIntoView()};$('list').append(b)})
+$('seek').oninput=e=>go(+e.target.value);$('prev').onclick=()=>go(pos-15);$('next').onclick=()=>go(pos+15);$('play').onclick=()=>toggle(!running)
+$('voice').onclick=()=>{narrate=!narrate;$('voice').textContent=narrate?'Voice on':'Voice off';say()}
+if(!window.speechSynthesis)$('voice').hidden=true
+$('check').onclick=()=>{let n=+$('qty').value;$('result').textContent=n===20?'Correct. Risk allows 23 shares. Cash allows 20. Planned loss is $30 before costs.':n>20?'That costs $'+(n*52)+'. Divide the spending cap by $52 and round down.':'Try the smaller of $35 ÷ $1.50 and $1,040 ÷ $52. Use whole shares.'}
+addEventListener('resize',aim);addEventListener('pagehide',()=>toggle(false));document.addEventListener('visibilitychange',()=>{if(document.hidden)toggle(false)})
+setInterval(()=>{let t=performance.now();if(running)go(pos+(t-last)*Number($('rate').value)/1000);last=t},100);draw()
+</script></html>

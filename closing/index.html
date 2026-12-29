@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="robots" content="noindex,nofollow">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="EWI Trading Command Center — market research, pattern detection, and daily investment planning." />
+  <title>EWI Trading Command Center</title>
+  <script>
+    /* No-FOUC theme — shares the "ewi-theme" key with every EWI Suite page,
+       so a Light/Dark choice made anywhere carries here (and vice-versa). */
+    (function () {
+      try {
+        var t = localStorage.getItem("ewi-theme");
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) { document.documentElement.setAttribute("data-theme", "light"); }
+    })();
+  </script>
+  <link rel="stylesheet" href="css/styles.css?v=2.5" />
+  <link rel="stylesheet" href="css/desk.css?v=1" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <div class="suiteLine"><a href="../#bell">← EWI Suite</a><a href="lesson.html">▶ 12 min · Paper lab</a></div><header class="topbar" role="banner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 14v18M18 3v24M29 7v14"/><path stroke-width="6" d="M7 19v9M18 9v13M29 10v6"/></svg></span>
+      <div>
+        <h1>ETCC <span class="brand-sub">EWI Trading Command Center</span></h1>
+      </div>
+    </div>
+    <div class="clocks" aria-label="Clocks">
+      <div class="clock-block">
+        <span class="clock-label">MARKET · NEW YORK (ET)</span>
+        <span id="market-clock" class="clock">--:--:-- / --:--:-- --</span>
+      </div>
+      <div class="clock-block">
+        <span class="clock-label" id="local-clock-label">LOCAL</span>
+        <span id="local-clock" class="clock">--:--:-- / --:--:-- --</span>
+      </div>
+    </div>
+    <div class="topbar-status">
+      <span id="market-state" class="pill pill-neutral">Market —</span>
+      <span id="data-mode" class="pill pill-neutral">CONNECTING…</span>
+      <span id="last-refresh" class="muted small">never refreshed</span>
+    </div>
+    <div class="quick"><button id="jump" type="button">Jump to… <kbd>⌘ K</kbd></button>  <button class="theme-btn theme-btn--lane" id="ewi-theme-toggle" type="button" aria-label="Toggle light or dark mode">
+    <span class="dot" aria-hidden="true"></span><span id="themeLabel">Light</span>
+  </button>
+</div>
+  </header>
+  <dialog id="finder" aria-label="Jump to a section"><form method="dialog"><input type="search" id="jumpQuery" placeholder="Find a page or report…" aria-label="Find a page or report"><button aria-label="Close">×</button></form><div id="matches"></div></dialog>
+
+  
+  <p id="tz-notice" class="tz-notice" hidden role="status"></p>
+
+  <nav class="tabs" role="tablist" aria-label="Main sections">
+    <button class="tab active" role="tab" aria-selected="true"  data-tab="dashboard">Movers</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="watchlist">Watchlist</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="patterns">Patterns</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="plan">Daily Plan</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="journal">Report Card</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="news">News</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="settings">Settings</button>
+  </nav>
+
+  <main id="main" role="main">
+
+    <!-- ============ MOVERS ============ -->
+    <section id="tab-dashboard" class="tab-panel active" role="tabpanel" aria-label="Biggest movers">
+      <div class="panel-head">
+        <h2>Market movers</h2>
+        <div class="horizon-toggle" role="group" aria-label="Time horizon">
+          <button class="hbtn active" data-horizon="24h">24H</button>
+          <button class="hbtn" data-horizon="6m">6M</button>
+          <button class="hbtn" data-horizon="5y">5Y</button>
+          <button class="hbtn" data-horizon="10y">10Y</button>
+          
+        </div>
+        <button id="refresh-now" class="btn btn-ghost" aria-label="Refresh data now">⟳ Refresh</button>
+      </div>
+      <p id="load-progress" class="muted small" aria-live="polite"></p>
+      <div class="brief" id="breadth" aria-label="Market summary"><div>Waiting for the first quotes…</div></div>
+      <div class="toolsRow">
+        <input type="search" placeholder="Search symbol, company or sector" id="query" aria-label="Search market movers">
+        <select id="side" aria-label="Price direction"><option value="">All moves</option><option value="up">Gainers</option><option value="down">Decliners</option></select>
+        <select id="order" aria-label="Sort movers"><option value="abs">Largest moves</option><option value="rise">Change ↓</option><option value="fall">Change ↑</option><option value="score">Score ↓</option><option value="name">Symbol A–Z</option></select>
+        <span id="count" class="muted small" role="status"></span>
+        <button id="compact" class="btn btn-ghost" aria-pressed="false">Compact</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="movers-table" aria-describedby="load-progress">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Symbol</th>
+              <th scope="col" class="num">Price</th>
+              <th scope="col" class="num">Change</th>
+              <th scope="col">Name</th>
+              <th scope="col">Sector</th>
+              <th scope="col" class="num">RSI</th>
+              <th scope="col" class="num">Score</th>
+              <th scope="col">Trend</th>
+            </tr>
+          </thead>
+          <tbody id="movers-body">
+            <tr><td colspan="9" class="muted center">Fetching live market data…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p id="unavailable-note" class="muted small" aria-live="polite"></p>
+    </section>
+
+    <!-- ============ WATCHLIST ============ -->
+    <section id="tab-watchlist" class="tab-panel" role="tabpanel" aria-label="Watchlist" hidden>
+      <div class="panel-head"><h2>Watchlist</h2><p class="muted">Recent session closes and ETCC scores. Quotes may be delayed.</p></div>
+      <input id="watchQuery" type="search" aria-label="Filter watchlist" placeholder="Search the watchlist"><div id="watchlist-grid" class="card-grid"></div>
+    </section>
+
+    <!-- ============ PATTERNS ============ -->
+    <section id="tab-patterns" class="tab-panel" role="tabpanel" aria-label="Detected patterns" hidden>
+      <div class="panel-head"><h2>Pattern Radar</h2><p class="muted">Every detected signal, with its bias and the reasoning behind it.</p></div>
+      <div id="patterns-list" class="pattern-list"></div>
+    </section>
+
+    <!-- ============ DAILY PLAN ============ -->
+    <section id="tab-plan" class="tab-panel" role="tabpanel" aria-label="Daily investment plan" hidden>
+      <div class="panel-head">
+        <h2>Daily Investment Plan</h2>
+        <div class="plan-actions">
+          <a href="lesson.html" class="btn btn-ghost">▶ 12 min · Plan walkthrough</a>
+          <button disabled id="generate-plan" class="btn btn-primary">Generate Plan for Next Trading Day</button>
+          <button id="export-plan-pdf" class="btn btn-ghost" disabled>⬇ Export (PDF)</button>
+          <button id="export-plan" class="btn btn-ghost" disabled>⬇ Export (.txt)</button>
+          <button id="print-plan" class="btn btn-ghost" disabled>Print</button>
+        </div>
+      </div>
+      <style>
+.radar{background:var(--bg-2);padding:18px;border:1px solid var(--border);border-radius:12px;margin:16px 0;line-height:1.6}
+.radar h3{margin:0 0 6px}.radar p,.radar details{font-size:.87rem;color:var(--muted);margin:.5rem 0}
+.radar summary{cursor:pointer;color:var(--text)}.radar .tools{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:14px 0;font-size:.88rem}
+.radar select,.radar input[type=search]{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:9px;max-width:100%}
+.radar table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:.86rem;font-variant-numeric:tabular-nums}
+.radar td,.radar th{padding:9px;text-align:left;border-bottom:1px solid var(--border)}
+.radar th{background:var(--bg-3);position:sticky;top:0}.radar td:first-child{font-weight:bold}.radar tr:hover{background:var(--bg-3)}
+#panelstats{white-space:pre-line;line-height:2;font-variant-numeric:tabular-nums;font-size:.9rem}
+</style>
+<div id="plan-output" class="plan-output">
+        <p class="muted">Create a paper plan once the market scan finishes. The web edition uses delayed indicators. The plan covers: long-term buys with allocations, an intraday trade timesheet (buy/sell windows in ET), execution platforms, and risk controls — all fully explainable.</p>
+      </div>
+<div class="radar"><h3>Web radar</h3>
+<p>The top 32 by intraday trading activity and the top 32 by ETCC score. This screen uses delayed indicators. It does not run the desktop forecasting models.</p>
+<div class="tools"><select id="horizon" aria-label="Ranking"><option value="">Both lists</option><option>Activity</option><option>Score</option></select>
+<input id="ticker" type="search" placeholder="Filter symbol" aria-label="Filter symbol"><button class="btn" id="retry">Refresh</button><button class="btn" id="csv" disabled>Export CSV</button><span id="total"></span></div>
+<div class="table-wrap"><table><thead><tr><th>Symbol</th><th>List</th><th>Price</th><th>Day %</th><th>RSI</th><th>Score</th></tr></thead><tbody id="list"></tbody></table></div></div>
+<details id="papers" class="papers"><summary>Research desk · Historical reports</summary><div class="reportLinks"><a href="engine7.html">V7 research desk ↗</a><a href="engine6.html">V6 report cards ↗</a><a href="engine5.html">V5 backtest ↗</a><a href="compare.html">V1–V3 comparison ↗</a><a href="adaptive.html">Adaptive replay ↗</a><a href="backtest.html">Historical audit ↗</a></div></details>
+    </section>
+
+    <!-- ============ REPORT CARD (autonomous journal) ============ -->
+    <section id="tab-journal" class="tab-panel" role="tabpanel" aria-label="Autonomous report card" hidden>
+      <div class="panel-head"><h2>Report card</h2><button class="btn" id="journal-refresh">Check results</button></div>
+      <p>Generate a Daily Plan to save a paper record in this browser. Only the first plan for each target date is graded. Reopen after the target session closes or during the next two sessions to capture results.</p>
+      <p class="small muted">Intraday picks are measured from open to close on the target date, excluding no-trade calls. Positive returns count as wins. Results exclude fees and do not simulate fills or stops. Missing prices stay ungraded. There is no background job or desktop journal sync.</p>
+      <div id="journal-output" aria-live="polite"></div><h3>Historical research</h3><div class="reportLinks"><a href="engine7.html">V7 research desk ↗</a><a href="engine6.html">V6 report cards ↗</a><a href="engine5.html">V5 backtest ↗</a><a href="compare.html">V1–V3 comparison ↗</a><a href="adaptive.html">Adaptive replay ↗</a><a href="backtest.html">Historical audit ↗</a></div>
+    </section>
+
+    <!-- ============ NEWS ============ -->
+    <section id="tab-news" class="tab-panel" role="tabpanel" aria-label="Market news" hidden>
+      <div class="panel-head">
+        <h2>Market News <span class="muted small">· CNBC and MarketWatch</span></h2>
+        <button id="refresh-news" class="btn btn-ghost">⟳ Refresh News</button>
+      </div>
+      <p class="muted small" id="feed-status"></p><div id="news-list" class="news-list"><p class="muted">Loading headlines…</p></div>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section id="tab-settings" class="tab-panel" role="tabpanel" aria-label="Settings" hidden>
+      <div class="panel-head"><h2>Settings</h2></div>
+      <form id="settings-form" class="settings-form">
+        <fieldset>
+          <legend>Location &amp; Clocks</legend>
+          <label for="address">Current address / city <span class="muted">(labels your local clock; stored only on this device)</span></label>
+          <input type="text" id="address" autocomplete="street-address" placeholder="e.g., Detroit, MI, USA" />
+          <p class="muted small">Your local clock follows your device's timezone automatically — when you travel across states or countries, both clocks adjust on their own and you'll see a notice.</p>
+        </fieldset>
+        <fieldset>
+          <legend>Capital &amp; Risk</legend>
+          <label for="capital">Investable capital (USD)</label>
+          <input type="number" id="capital" min="100" step="100" value="10000" />
+          <label for="risk">Risk profile</label>
+          <select id="risk">
+            <option value="conservative">Conservative — 20% cash reserve, tight stops</option>
+            <option value="balanced" selected>Balanced — 10% cash reserve</option>
+            <option value="aggressive">Aggressive — 5% cash reserve, wider targets</option>
+          </select>
+          <label for="refresh-ms">Auto-refresh interval</label>
+          <select id="refresh-ms">
+            <option value="30000">30 seconds</option>
+            <option value="60000" selected>60 seconds</option>
+            <option value="120000">2 minutes</option>
+            <option value="300000">5 minutes</option>
+          </select>
+        </fieldset>
+        <button type="submit" class="btn btn-primary">Save Settings</button>
+        <span id="settings-saved" class="muted" role="status"></span>
+      </form>
+
+      <div class="status-block"><h3>Web data</h3><p>Quotes and daily indicators from <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a>. Delays and coverage vary. Watchlist lines show up to three recent sessions. The web score uses 10-day relative volume. Full volume history and five-year drawdown checks require the desktop edition.</p>
+<p>Prices are for research. Verify them before acting. News links come from CNBC and MarketWatch.</p>
+<p>Settings, research notes and the last 60 paper plans stay in this browser. Private browsing or clearing site data can erase them. Export important plans.</p></div>
+    </section>
+  </main>
+
+  <footer class="footer" role="contentinfo">
+    <p>EWI Trading Command Center · Web edition · Delayed data · Decision support — not financial advice · Market hours 09:30–16:00 ET</p>
+  </footer>
+
+  <script src="js/config.js?v=3"></script>
+  <script src="js/indicators.js?v=2.1"></script>
+  <script src="js/data.js?v=2.1"></script>
+  <script src="js/planner.js?v=3"></script>
+  <script src="js/feed.js"></script><script src="js/app.js?v=3.0"></script>
+
+<script src="js/desk.js"></script></body>
+</html>
