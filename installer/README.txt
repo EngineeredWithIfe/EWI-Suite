@@ -30,3 +30,6 @@ Keep your own files outside the app folder. Repair checks the shipped files,
 preserves changed copies under .previous names and restores the matching
 release when available. If the release changed, use the latest site command.
 Do not disable security protections. If blocked, ask your administrator.
+
+On Mac, choose 18 or type dock for EWI Dock at http://localhost:8716/.
+All apps includes it on macOS. Use its local switch to enable trackpad controls.

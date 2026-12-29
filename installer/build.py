@@ -15,8 +15,12 @@ names=['EWI Trading Command Center','Lens','Mind','Reel','Cosmos','Cut','Pulse',
 for name,port in zip(names,[8642,8720,8710,8704,8706,8709,8713,8714,8708,8705,8707,8712,8711,8701,8703,8715]):
  folder={8642:'ewi-trading-platform',8701:'working-samples/01-browser-cloud',8703:'working-samples/03-clipforge'}.get(port,'ewi-'+name.lower())
  apps.append((name,folder,'server.py' if port in (8642,8701,8703) else 'serve.py',port))
+# Ship only the portable files. Never copy machine preferences or inventory.
+dock_files = ['ewi-dock/EWITrackpad.app/Contents/Info.plist', 'ewi-dock/EWITrackpad.app/Contents/MacOS/EWITrackpad', 'ewi-dock/EWITrackpad.app/Contents/_CodeSignature/CodeResources', 'ewi-dock/README.txt', 'ewi-dock/Start EWI Dock (Mac).command', 'ewi-dock/fixture.webm', 'ewi-dock/index.html', 'ewi-dock/native.js', 'ewi-dock/player.js', 'ewi-dock/serve.py']
 with zipfile.ZipFile(zipfile_path) as old:
  files={n.split('/',1)[1]:old.read(n) for n in old.namelist() if '/ewi-dock/' not in n and not n.endswith('/') and n.startswith('EWI-Suite/')}
+ for n in dock_files:files[n]=old.read('EWI-Suite/'+n)
+apps.append(('EWI Dock','ewi-dock','serve.py',8716))
 for n in ['suite-files.json','setup.py']:files.pop(n,None)
 for name,body in [('Mac).command',sh),('Linux).sh',sh),('Windows).bat',bat)]:files['Start EWI Suite ('+name]=body
 for n in ('README.txt','requirements.txt'):files[n]=P(n).read_bytes()
@@ -28,7 +32,7 @@ files['setup.py']=setup
 with zipfile.ZipFile(zipfile_path.with_suffix('.tmp'),'w',zipfile.ZIP_DEFLATED) as z:
  for n,data in files.items():
   info=zipfile.ZipInfo('EWI-Suite/'+n)
-  info.external_attr=(0o100755 if n=='ewi-lens/ocr' or n.endswith(('.command','.sh')) else 0o100644)<<16
+  info.external_attr=(0o100755 if n in ('ewi-lens/ocr','ewi-dock/EWITrackpad.app/Contents/MacOS/EWITrackpad') or n.endswith(('.command','.sh')) else 0o100644)<<16
   z.writestr(info,data,compress_type=zipfile.ZIP_DEFLATED)
 zipfile_path.with_suffix('.tmp').replace(zipfile_path)
 digest=sha(zipfile_path.read_bytes())

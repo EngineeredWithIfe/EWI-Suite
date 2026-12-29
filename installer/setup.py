@@ -12,6 +12,8 @@ PY = BIN/('python.exe' if WIN else 'python')
 BASE = 'https://engineeredwithife.github.io/EWI-Suite/downloads/'
 MANIFEST = '@DIGEST@'
 APPS = []  # generated
+# dock-launch is local to macOS
+if sys.platform!='darwin':APPS=[a for a in APPS if a[3]!=8716]
 PACKAGES = {'yt_dlp':'yt-dlp[default]', 'fpdf':'fpdf2', 'pypdf':'pypdf',
             'faster_whisper':'faster-whisper>=1.2.1', 'tzdata':'tzdata', 'certifi':'certifi'}
 
@@ -54,7 +56,7 @@ def verify_files():
                 if target.exists():
                     target.rename(target.with_name(target.name+'.previous-'+str(time.time_ns())))
                 target.write_bytes(data)
-                if name.endswith(('.sh','.command')) or name=='ewi-lens/ocr':
+                if name.endswith(('.sh','.command')) or name in ('ewi-lens/ocr','ewi-dock/EWITrackpad.app/Contents/MacOS/EWITrackpad'):
                     target.chmod(0o755)
 
 
@@ -198,6 +200,7 @@ def menu():
         choice=input('Your choice > ').strip().lower()
         if choice=='q':return
         if choice=='r':setup()
+        elif choice in ('dock','ewi dock') and sys.platform=='darwin':launch([a for a in APPS if a[3]==8716])
         elif choice=='f':webbrowser.open((ROOT/'working-samples/02-flow-dictation/index.html').as_uri())
         elif choice in ('1','all','a','='):launch(APPS)
         elif choice in ('2','etcc'):launch(APPS[:1])
