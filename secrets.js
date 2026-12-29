@@ -100,7 +100,7 @@
    status.textContent='Clocking in…'
    const controller=pending=new AbortController()
    try{
-     const response=await fetch('after-hours.json?v=2',{signal:controller.signal})
+     const response=await fetch('after-hours.json?v=3',{signal:controller.signal})
      if(!response.ok)throw Error()
      const html=await response.json()
      if(!modal.open||controller.signal.aborted)return
