@@ -73,7 +73,7 @@
    if(incoming){
     localStorage.setItem(id,key)
     const info=document.createElement('dialog')
-    info.innerHTML='<h2>Shortcut enabled</h2><p>Click EWI at the top left or in the footer, or press Control + Shift + D to open your Mac’s local dashboard. Keep the local service running.</p><form method="dialog"><button>Done</button></form>'
+    info.innerHTML='<h2>Shortcut enabled</h2><p>Click EWI in the footer, or press Control + Shift + D to open your Mac’s local dashboard. Keep the local service running.</p><form method="dialog"><button>Done</button></form>'
     document.body.append(info);info.showModal()
    }
   }catch{}
