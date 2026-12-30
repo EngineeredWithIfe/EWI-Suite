@@ -1,55 +1,3 @@
-(()=>{
- const dlg=document.createElement('dialog')
- dlg.className='secret'
- dlg.setAttribute('aria-labelledby','game-title')
- dlg.innerHTML='<h2 id="game-title"></h2><p id="objective"></p><div id="playfield"></div><p role="status"></p><button id="restart">Replay</button> <button id="closeSecret">Close ×</button>'
- document.body.append(dlg)
- const field=dlg.querySelector('#playfield'),msg=dlg.querySelector('[role=status]')
- function play(stars){
-   dlg.querySelector('h2').textContent=stars?'Written in the stars':'Heart sync'
-   dlg.querySelector('#objective').textContent=stars?'Connect the stars from 1 to 7 to reveal the hidden shape.':'Tap the heart eight times. Aim for one tap per second.'
-   field.replaceChildren()
-   let count=0
-   if(stars){
-     const shuffled=[[12,26],[25,76],[38,30],[52,76],[65,26],[80,26],[80,76]]
-     field.innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path stroke="#9df7ff" fill="none" stroke-width="1"/></svg>'
-     const path=field.querySelector('path')
-     msg.textContent='Find star 1'
-     shuffled.forEach(([x,y],i)=>{
-       const btn=document.createElement('button')
-       btn.className='star';btn.style.left=x+'%';btn.style.top=y+'%';btn.textContent=i+1
-       btn.onclick=()=>{
-         if(i!==count){msg.textContent='Look for '+(count+1)+' next.';return}
-         btn.classList.add('caught');btn.disabled=true
-         path.setAttribute('d',(path.getAttribute('d')||'')+(i===0||i===5?'M':'L')+x+' '+y)
-         count++;msg.textContent=count===7?'WI · With Ife ✦':'Find star '+(count+1)
-       }
-       field.append(btn)
-     })
-   }else{
-     field.innerHTML='<button id="pulse" aria-label="Tap heartbeat">♥</button>'
-     let last=0,sum=0
-     msg.textContent='Tap to start'
-     field.firstChild.onclick=e=>{
-       const now=performance.now()
-       if(count)sum+=Math.abs(now-last-1000)
-       last=now;count++
-       msg.textContent=count+' / 8 beats'
-       if(count===8){
-         const score=Math.max(0,100-Math.round(sum/70))
-         msg.textContent=score+'% sync · '+Math.round(sum/7)+' ms average difference'
-         e.currentTarget.disabled=true
-       }
-     }
-   }
-   dlg.querySelector('#restart').onclick=()=>play(stars)
-   if(!dlg.open)dlg.showModal()
- }
- dlg.querySelector('#closeSecret').onclick=()=>dlg.close()
- document.querySelector('button.brand').onclick=()=>play(true)
- document.querySelector('button.g2').onclick=()=>play(false)
-})()
-
 // Paint a local still immediately. Only the hovered link gets a running 3D scene.
 ;(()=>{
  const card=document.createElement('div')
@@ -109,4 +57,31 @@
      modal.append(frame); status.textContent='Shift Ops'
    }catch(e){if(!controller.signal.aborted)status.textContent='Unable to load. Close and try again.'}
  }
+})()
+
+;(()=>{
+ const id='ewi-local-v1',incoming=location.hash.match(/^#local-([a-zA-Z0-9_-]{43})$/)
+ let enabled=false
+ if(incoming)history.replaceState(null,'',location.pathname+location.search)
+ async function ready(){
+  try{
+   const key=incoming?.[1]||localStorage.getItem(id)
+   if(!key)return
+   const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key))
+   if(Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')!=='0fe6641f948613efc8d91962eef0e16bdf46a4372402bf8f52c482bb3f07c2c4')return
+   enabled=true
+   if(incoming){
+    localStorage.setItem(id,key)
+    const info=document.createElement('dialog')
+    info.innerHTML='<h2>Shortcut enabled</h2><p>Press Control + Shift + D here to open your Mac’s local dashboard. Keep the local service running.</p><form method="dialog"><button>Done</button></form>'
+    document.body.append(info);info.showModal()
+   }
+  }catch{}
+ }
+ ready()
+ document.addEventListener('keydown',e=>{
+  if(!enabled||e.repeat||!e.ctrlKey||!e.shiftKey||e.metaKey||e.altKey||e.code!=='KeyD'||e.target.closest('input,textarea,select,[contenteditable]')||document.querySelector('dialog[open]'))return
+  e.preventDefault()
+  window.open('http://localhost:8716/','_blank','noopener,noreferrer')
+ })
 })()

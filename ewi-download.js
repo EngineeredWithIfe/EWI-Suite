@@ -90,7 +90,7 @@
 
     // Already downloaded on a previous product? Show the quiet note instead.
     if (alreadyHave()) {
-      var det = card.querySelector("details");
+      var det = card.querySelector(":scope > details");
       var note = haveNote();
       if (det) card.insertBefore(note, det); else card.appendChild(note);
       return;
@@ -115,7 +115,7 @@
     });
 
     // Place it just above the "Run the engine" disclosure.
-    var details = card.querySelector("details");
+    var details = card.querySelector(":scope > details");
     if (details) card.insertBefore(wrap, details);
     else {
       var p = card.querySelector("p");

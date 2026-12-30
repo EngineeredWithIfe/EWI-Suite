@@ -441,11 +441,16 @@
     if(k%8===0){tone(scale[root]-12,.09,2.7);tone(scale[root+2],.038,2.5)}
     tone(scale[(root+[0,2,4,1,3,2,4,2][k%8]+voice)%10],k%2?.026:.044,.88)
   }
+  let audioSelectors=[]
   const soundKey='ewi-audio-preferences-v1'
   let fxBus,fxButton,slider,musicLevel,fx=true,music=true,lastHit=-Infinity,notice,storageError=false
   function restoreAudio(){
     try{
       const prefs=JSON.parse(localStorage.getItem(soundKey)||'null')
+      for(const v of audioSelectors){
+        const choice=prefs?.[v.id]
+        if([...v.options].some(o=>o.value===choice))v.value=choice
+      }
       fx=typeof prefs?.fx==='boolean'?prefs.fx:localStorage.getItem('ewi-hover-sound')!=='off'
       music=prefs?.music!==false
       slider.value=Number.isFinite(prefs?.hoverLevel)?prefs.hoverLevel:70
@@ -454,7 +459,7 @@
   }
   function storeAudio(){
     try{
-      localStorage.setItem(soundKey,JSON.stringify({fx,music,hoverLevel:slider.valueAsNumber,musicLevel:musicLevel.valueAsNumber}))
+      localStorage.setItem(soundKey,JSON.stringify({fx,music,...Object.fromEntries(audioSelectors.map(v=>[v.id,v.value])),hoverLevel:slider.valueAsNumber,musicLevel:musicLevel.valueAsNumber}))
       storageError=false
     }catch{storageError=true}
   }
@@ -520,15 +525,35 @@
     }
     if(audio?.state!=='running'||performance.now()-lastHit<45)return
     lastHit=performance.now()
-    const note=scale[i%10]+(i>=10?7:4)
-    tone(note,.34,.42,fxBus)
-    tone(note+12,.085,.23,fxBus)
+    const pitch=Number(document.querySelector('#hoverPitch').value)
+    const voiceName=document.querySelector('#hoverVoice').value
+    const notes={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10],keys:[0,2,4,7,9],all:[0,1,2,3,4,5,6,7,8,9,10,11]}[document.querySelector('#hoverScale').value]
+    const n=pitch+notes[i%notes.length]+12*(Math.floor(i/notes.length)%2)
+    if(voiceName==='classic'){
+      const note=(document.querySelector('#hoverScale').value==='keys'?scale[i%10]+(i>=10?7:4)+pitch-3:n)
+      tone(note,.34,.42,fxBus);tone(note+12,.085,.23,fxBus);return
+    }
+    const voices={
+      felt:[[0,.26,.85],[12,.065,.42],[19,.025,.26]],
+      grand:[[0,.22,1.3],[12,.09,.76],[19,.044,.52],[24,.017,.25],[.055,.05,.95]],
+      bright:[[0,.19,.65],[12,.11,.5],[19,.055,.4],[28,.02,.25]],
+      electric:[[0,.22,1.1],[12,.065,.54],[28,.035,.3]],
+      bell:[[0,.16,1.2],[12,.08,.8],[19.4,.05,.65],[28,.022,.54]],
+      wood:[[0,.23,.19],[19,.065,.12]],
+      glass:[[12,.12,.72],[24,.038,.36],[31,.012,.18]]
+    }
+    for(const [offset,gain,decay] of voices[voiceName])tone(n+offset,gain,decay,fxBus)
   }
   function panel(){
     const row=document.createElement('div')
     row.className='wheelDeck'
     row.innerHTML=`<div><button type="button" id="fx"></button><input type="range" aria-label="Hover volume" min="0" max="100" value="70"></div>
     <div><button id="music" type="button" aria-pressed="true">♫ Music on</button><input type="range" aria-label="Music volume" min="0" max="100" value="40"></div>
+    <div style="flex-wrap:wrap;justify-content:center;max-width:100%;border-radius:18px;padding:6px 10px">
+    <select id="hoverVoice" aria-label="Hover instrument"><option value="classic">Original</option><option value="felt">Felt piano</option><option value="grand">Grand piano</option><option value="bright">Bright piano</option><option value="electric">Electric piano</option><option value="bell">Bells</option><option value="wood">Wood blocks</option><option value="glass">Glass</option></select>
+    <select id="hoverPitch" aria-label="Starting octave"><option value="-21">Bass · C2</option><option value="-9">Low · C3</option><option value="3" selected>Middle · C4</option><option value="15">High · C5</option><option value="27">Treble · C6</option></select>
+    <select id="hoverScale" aria-label="Hover notes"><option value="keys">Pentatonic</option><option value="major">Major</option><option value="minor">Natural minor</option><option value="all">Chromatic</option></select>
+    <button type="button" id="audition">Preview</button></div>
     <button id="muteAll" type="button">Mute both</button>`
     musicLevel=row.querySelector('[aria-label="Music volume"]')
     musicButton=row.querySelector('#music')
@@ -556,6 +581,15 @@
       change()
       if(fx)audio?.resume().then(()=>chime(2)).catch(syncAudio)
     }
+    audioSelectors=[...row.querySelectorAll('select')]
+    let previewIndex=0
+    function previewVoice(){
+      change()
+      if(fx&&audio)audio.resume().then(()=>chime(previewIndex++%16)).catch(syncAudio)
+      else notice.textContent='Turn hover sound on to preview.'
+    }
+    for(const v of audioSelectors)v.onchange=previewVoice
+    row.querySelector('#audition').onclick=previewVoice
     slider.oninput=musicLevel.oninput=change
     slider.onchange=()=>chime(2)
     row.querySelector('#muteAll').onclick=()=>{

@@ -16,7 +16,7 @@ for name,port in zip(names,[8642,8720,8710,8704,8706,8709,8713,8714,8708,8705,87
  folder={8642:'ewi-trading-platform',8701:'working-samples/01-browser-cloud',8703:'working-samples/03-clipforge'}.get(port,'ewi-'+name.lower())
  apps.append((name,folder,'server.py' if port in (8642,8701,8703) else 'serve.py',port))
 # Ship only the portable files. Never copy machine preferences or inventory.
-dock_files = ['ewi-dock/EWITrackpad.app/Contents/Info.plist', 'ewi-dock/EWITrackpad.app/Contents/MacOS/EWITrackpad', 'ewi-dock/EWITrackpad.app/Contents/_CodeSignature/CodeResources', 'ewi-dock/README.txt', 'ewi-dock/Start EWI Dock (Mac).command', 'ewi-dock/fixture.webm', 'ewi-dock/index.html', 'ewi-dock/native.js', 'ewi-dock/player.js', 'ewi-dock/serve.py']
+dock_files = ['ewi-dock/eq.applescript', 'ewi-dock/EWITrackpad.app/Contents/Info.plist', 'ewi-dock/EWITrackpad.app/Contents/MacOS/EWITrackpad', 'ewi-dock/EWITrackpad.app/Contents/_CodeSignature/CodeResources', 'ewi-dock/README.txt', 'ewi-dock/Start EWI Dock (Mac).command', 'ewi-dock/fixture.webm', 'ewi-dock/index.html', 'ewi-dock/native.js', 'ewi-dock/player.js', 'ewi-dock/serve.py']
 with zipfile.ZipFile(zipfile_path) as old:
  files={n.split('/',1)[1]:old.read(n) for n in old.namelist() if '/ewi-dock/' not in n and not n.endswith('/') and n.startswith('EWI-Suite/')}
  for n in dock_files:files[n]=old.read('EWI-Suite/'+n)
