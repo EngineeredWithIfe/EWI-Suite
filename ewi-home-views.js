@@ -639,7 +639,13 @@
     readout.textContent='Hover or focus a tool for a preview. Drag to arrange.'
     resetHub()
   }
-  function shine(g,it,i){
+  // Touch also fires pointerenter and may focus the tool. Check the actual
+  // event so a trackpad works even when touch is the primary input.
+  function soundOnHover(e,it){
+    if(e.type==='pointerenter' && e.pointerType==='mouse' && !e.buttons)
+      chime(items.indexOf(it))
+  }
+  function shine(g,it,i,e){
     if(radialEl.querySelector('.dragging'))return
     dim();g.classList.add('lit')
     radialEl.classList.add('illuminated')
@@ -650,7 +656,7 @@
     setHub(it.name,it.kicker||'Open')
     readout.textContent=it.blurb||it.name
     voice=i%5
-    chime(items.indexOf(it))
+    soundOnHover(e,it)
     if(!reduce){
       const rig=radialEl.querySelector('.lightRig')
       rig.querySelectorAll('.spark').forEach(s=>s.remove())
@@ -742,7 +748,7 @@
       g.appendChild(lg);
 
       g.setAttribute('tabindex',0);g.setAttribute('role','link');g.setAttribute('aria-label',it.name)
-      g.onfocus=g.onpointerenter=()=>shine(g,it,i)
+      g.onfocus=g.onpointerenter=e=>shine(g,it,i,e)
       g.onblur=g.onpointerleave=()=>{if(g.classList.contains('lit'))dim()}
       g.onkeydown=e=>{
         if(e.key==='Enter'||e.key===' '){e.preventDefault();go(it)}
@@ -874,10 +880,10 @@
       card.style.setProperty('--y',(e.clientY-r.top)+'px')
     }
     function on(e){
+      soundOnHover(e,it)
       if(card.classList.contains('dragging')||card.classList.contains('lit'))return
       card.classList.add('lit')
       voice=i%5
-      chime(items.indexOf(it))
       if(e.type==='pointerenter')move(e)
       if(reduce)return
       for(let j=0;j<9;j++){
