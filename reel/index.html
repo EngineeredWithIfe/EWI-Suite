@@ -51,14 +51,21 @@
 <div id=pairPanel hidden>
 <p><b>1. On the computer</b> · Launch the latest EWI Reel and open <a href="http://localhost:8704/" target="_blank" rel="noopener">Reel on this computer</a>. Expand “Pair a phone or tablet” and choose “Create QR code”.</p>
 <p><b>2. On the phone or tablet</b> · Connect to the same trusted private Wi-Fi. Scan with your camera. One browser can claim each code. Local HTTP traffic is unencrypted.</p>
-<p><b>3. Paste and save</b> · Choose a format and submit. For a YouTube playlist include the list ID. For a thread paste each post URL on a new line. Tap a file or ZIP to save it on the phone. Keep the computer awake. Disconnect when done. Sessions end after two hours.</p>
+<p><b>3. Paste and save</b> · Choose a format and submit. Save a copy to the computer’s Downloads folder or tap a file to keep it on your phone. For a YouTube playlist include the list ID. For a thread paste each post URL on a new line. Tap a file or ZIP to save it on the phone. Keep the computer awake. Disconnect when done. Choose a session length of 1–12 hours on your computer.</p>
 </div>
 <script src="phone.js?v=1" defer></script></section>
-    <details style="margin:0 auto 8px;max-width:520px;text-align:left">
+    <style>
+#engineGuide{border:1px solid var(--blue);padding:14px 18px;border-radius:16px}
+#engineGuide summary{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#engineGuide summary::after{content:"Show steps ↓";font-size:13px}
+#engineGuide[open] summary::after{content:"Close ↑"}
+@media(prefers-reduced-motion:no-preference){#engineGuide:not([open]){animation:engineCue 1.6s ease-out 3}@keyframes engineCue{from{box-shadow:0 0 0 0 #247aff66}to{box-shadow:0 0 0 12px #247aff00}}}
+</style>
+    <details id="engineGuide" style="margin:12px auto 8px;max-width:520px;text-align:left">
       <summary style="cursor:pointer;color:var(--blue);font-weight:500;font-size:15px;list-style:none">Run the EWI Reel engine</summary>
       <p class="runhint">In a terminal, from your <b>EWI Suite</b> folder, run:</p>
       <div class="cmd"><button class="copy" type="button" aria-label="Copy command" data-cmd="cd ewi-reel &amp;&amp; python3 serve.py">Copy</button><code>cd <b>ewi-reel</b> &amp;&amp; python3 serve.py</code></div>
-      <p class="runhint">Then open <a href="http://localhost:8704" target="_blank" rel="noopener">localhost:8704</a> in your browser.</p>
+      <p class="runhint">Already running? <a href="http://localhost:8704" target="_blank" rel="noopener">Open EWI Reel on this computer ↗</a>.</p>
     </details>
     <p class="tiny"><b>Long recordings welcome.</b> Drop audio or video up to 50 GB, including recordings longer than 3 hours. Speech recognition runs on your computer; your recording is not uploaded to a cloud service. The first run downloads the speech model.</p>
     <p class="tiny">Use + to add a link. Review mixed carousels in Saved media downloads and export PDF, TXT or JSON from Transcript library. Manage individual jobs without clearing the queue. Platform restrictions can make some posts unavailable.</p>

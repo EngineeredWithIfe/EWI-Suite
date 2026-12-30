@@ -633,6 +633,12 @@
     }
     dim()
   }
+  function clearRadialHighlight(){
+    if(radialEl&&readout&&hubTitle)dim()
+  }
+  window.addEventListener('pageshow',clearRadialHighlight)
+  window.addEventListener('pagehide',clearRadialHighlight)
+  document.addEventListener('visibilitychange',clearRadialHighlight)
   function dim(){
     radialEl.classList.remove('illuminated')
     radialEl.querySelectorAll('.lit').forEach(s=>s.classList.remove('lit'))

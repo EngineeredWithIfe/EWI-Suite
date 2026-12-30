@@ -20,7 +20,7 @@
 #ewi-radial .slice{transition:opacity .2s}
 #ewi-radial .slice:focus{outline:none}
 #ewi-radial .illuminated .slot{opacity:1}
-#ewi-radial.illuminated .slice:not(.lit):not(.dragging){opacity:.52}
+#ewi-radial.illuminated .slice:not(.lit):not(.dragging){opacity:1}
 #ewi-radial .lit .wedge{stroke:var(--ink);stroke-width:2;filter:drop-shadow(0 0 9px var(--hue)) saturate(1.4)}
 #ewi-radial .lit .lbl{font-weight:800}
 #ewi-radial .lightRig{opacity:0;color:var(--hue);transition:opacity .2s}
