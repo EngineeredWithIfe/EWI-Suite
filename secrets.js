@@ -73,7 +73,7 @@
    if(incoming){
     localStorage.setItem(id,key)
     const info=document.createElement('dialog')
-    info.innerHTML='<h2>Shortcut enabled</h2><p>Double-click or double-tap EWI at the top left, or press Control + Shift + D to open your Mac’s local dashboard. Keep the local service running.</p><form method="dialog"><button>Done</button></form>'
+    info.innerHTML='<h2>Shortcut enabled</h2><p>Click EWI at the top left or in the footer, or press Control + Shift + D to open your Mac’s local dashboard. Keep the local service running.</p><form method="dialog"><button>Done</button></form>'
     document.body.append(info);info.showModal()
    }
   }catch{}
@@ -82,19 +82,15 @@
   if(enabled&&!document.querySelector('dialog[open]'))
    window.open('http://localhost:8716/','_blank','noopener,noreferrer')
  }
- ready().then(()=>{
-  const logo=document.querySelector('nav .brand')
-  if(!enabled||!logo)return
-  Object.assign(logo.style,{touchAction:'manipulation',userSelect:'none',webkitUserSelect:'none',cursor:'pointer'})
-  let last=null
-  logo.addEventListener('click',e=>{
+ ready()
+ // A habitual double-click should still open only one tab.
+ document.querySelectorAll('a.local-mark').forEach(mark=>{
+  let last=-Infinity
+  mark.addEventListener('click',event=>{
    const now=performance.now()
-   if(last!==null&&now-last<=500){
-    last=null
-    openLocal()
-   }else last=now
+   if(now-last<550)event.preventDefault()
+   else last=now
   })
-  window.addEventListener('blur',()=>{last=null})
  })
  document.addEventListener('keydown',e=>{
   if(!enabled||e.repeat||!e.ctrlKey||!e.shiftKey||e.metaKey||e.altKey||e.code!=='KeyD'||e.target.closest('input,textarea,select,[contenteditable]')||document.querySelector('dialog[open]'))return

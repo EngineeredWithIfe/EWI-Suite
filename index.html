@@ -54,6 +54,8 @@
   nav .bar{max-width:1024px;margin:0 auto;display:flex;align-items:center;gap:26px;
       padding:13px 22px;font-size:14px}
   nav .brand{font-weight:700;letter-spacing:-.02em;font-size:16px}
+  a.local-mark{color:inherit;cursor:pointer;text-decoration:none;user-select:none;-webkit-user-select:none;touch-action:manipulation;padding:4px 2px;margin:0 -2px}
+  a.local-mark:hover,a.local-mark:focus-visible{text-decoration:underline;text-underline-offset:3px}
   nav a{color:var(--sub);text-decoration:none}
   nav a:hover{color:var(--ink)}
   nav .spacer{flex:1}
@@ -110,11 +112,11 @@
 </style>
 <link rel="preload" as="image" href="arena.jpg">
 <link rel="stylesheet" href="details.css?v=20">
-<script defer src="secrets.js?v=26"></script>
+<script defer src="secrets.js?v=27"></script>
 </head>
 <body>
 <nav><div class="bar">
-  <span class="brand">EWI</span>
+  <a class="brand local-mark" href="http://localhost:8716/" target="_blank" rel="noopener noreferrer" aria-label="EWI local dashboard (new tab)">EWI</a>
   <a href="#ewi-run" id="openSetup">Setup</a>
   <span class="spacer"></span>
   <button class="theme-btn" id="themeToggle" type="button" aria-label="Toggle light or dark mode">
@@ -285,8 +287,8 @@
   <button id="timecard" aria-label="Clock in" title="Clock in">◷</button>
   <a id="bell" href="closing/" title="Closing bell" aria-label="Closing bell"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19h20M3 15l6-6 4 4 8-9m-6 0h6v6"/></svg></a></div>
   <dialog id="night" aria-label="Shift Ops"><div><button type="button" autofocus aria-label="Back to EWI Suite"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>EWI Suite</button><span role="status">Clocking in…</span></div></dialog>
-  EWI — Engineered With Ife™ · “Ife” [Yoruba] = <span class="love">“Love”</span> [English]<br>
-  EWI Browser Cloud · EWI Flow Dictation · EWI ClipForge · EWI Reel · EWI Mosaic · EWI Cosmos · EWI Numerica · EWI Foundry · EWI Splice · EWI Pulse · EWI Decks · EWI Statica · NAVLINQ · EWI Cortex · EWI Sight · EWI Tutor
+  <a class="local-mark" href="http://localhost:8716/" target="_blank" rel="noopener noreferrer" aria-label="EWI local dashboard (new tab)">EWI</a> — Engineered With Ife™ · “Ife” [Yoruba] = <span class="love">“Love”</span> [English]<br>
+  <a class="local-mark" href="http://localhost:8716/" target="_blank" rel="noopener noreferrer" aria-label="EWI local dashboard (new tab)">EWI</a> Browser Cloud · <a class="local-mark" href="http://localhost:8716/" target="_blank" rel="noopener noreferrer" aria-label="EWI local dashboard (new tab)">EWI</a> Flow Dictation · <a class="local-mark" href="http://localhost:8716/" target="_blank" rel="noopener noreferrer" aria-label="EWI local dashboard (new tab)">EWI</a> ClipForge · <a class="local-mark" href="http://localhost:8716/" target="_blank" rel="noopener noreferrer" aria-label="EWI local dashboard (new tab)">EWI</a> Reel · <a class="local-mark" href="http://localhost:8716/" target="_blank" rel="noopener noreferrer" aria-label="EWI local dashboard (new tab)">EWI</a> Mosaic · <a class="local-mark" href="http://localhost:8716/" target="_blank" rel="noopener noreferrer" aria-label="EWI local dashboard (new tab)">EWI</a> Cosmos · <a class="local-mark" href="http://localhost:8716/" target="_blank" rel="noopener noreferrer" aria-label="EWI local dashboard (new tab)">EWI</a> Numerica · <a class="local-mark" href="http://localhost:8716/" target="_blank" rel="noopener noreferrer" aria-label="EWI local dashboard (new tab)">EWI</a> Foundry · <a class="local-mark" href="http://localhost:8716/" target="_blank" rel="noopener noreferrer" aria-label="EWI local dashboard (new tab)">EWI</a> Splice · <a class="local-mark" href="http://localhost:8716/" target="_blank" rel="noopener noreferrer" aria-label="EWI local dashboard (new tab)">EWI</a> Pulse · <a class="local-mark" href="http://localhost:8716/" target="_blank" rel="noopener noreferrer" aria-label="EWI local dashboard (new tab)">EWI</a> Decks · <a class="local-mark" href="http://localhost:8716/" target="_blank" rel="noopener noreferrer" aria-label="EWI local dashboard (new tab)">EWI</a> Statica · NAVLINQ · <a class="local-mark" href="http://localhost:8716/" target="_blank" rel="noopener noreferrer" aria-label="EWI local dashboard (new tab)">EWI</a> Cortex · <a class="local-mark" href="http://localhost:8716/" target="_blank" rel="noopener noreferrer" aria-label="EWI local dashboard (new tab)">EWI</a> Sight · <a class="local-mark" href="http://localhost:8716/" target="_blank" rel="noopener noreferrer" aria-label="EWI local dashboard (new tab)">EWI</a> Tutor
 </footer>
 <script src="ewi-switcher.js?v=22" defer></script>
 <script src="desktop-tour.js?v=18" defer></script>
