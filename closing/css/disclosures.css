@@ -1,0 +1,83 @@
+/* Keep heading typography, including report-page themes. */
+body button.etcc-disclosure {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  letter-spacing: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.etcc-disclosure::after {
+  content: "";
+  flex: none;
+  width: .46rem;
+  height: .46rem;
+  margin-inline: .6rem;
+  border-right: 2px solid;
+  border-bottom: 2px solid;
+  transform: rotate(45deg) translate(-2px,-2px);
+}
+.etcc-disclosure[aria-expanded=false]::after { transform: rotate(-45deg); }
+body button.etcc-disclosure:focus-visible {
+  outline: 2px solid var(--accent,var(--link,currentColor));
+  outline-offset: 2px;
+}
+@media (hover:hover) {
+  .etcc-disclosure:hover > span { text-decoration: underline; text-underline-offset: .2em; }
+}
+/* Screen-only hiding lets native printing see every card without toggling state. */
+@media screen {
+  [data-etcc-section].etcc-collapsed > :not(:first-child) { display:none; }
+}
+@media print {
+  body button.etcc-disclosure { display:block; min-height:0; }
+  .etcc-disclosure::after { display:none; }
+}
+
+.etcc-bulk:not([hidden]) {
+  display:flex;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  gap:.5rem;
+  margin:.5rem 0 .75rem;
+}
+body .etcc-bulk button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:auto;
+  min-height:38px;
+  margin:0;
+  padding:.35rem .75rem;
+  border:1px solid var(--border,var(--line));
+  border-radius:var(--radius,7px);
+  background:transparent;
+  color:inherit;
+  font:600 14px/1.35 system-ui,sans-serif;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+body .etcc-bulk button:focus-visible {
+  outline:2px solid var(--accent,var(--link,currentColor));
+  outline-offset:2px;
+}
+@media (hover:hover) {
+  body .etcc-bulk button:hover { background:var(--bg-3,var(--band)); }
+}
+@media (pointer:coarse), (max-width:600px) {
+  body .etcc-bulk button { min-height:44px; }
+}
+@media print {
+  .etcc-bulk:not([hidden]) { display:none; }
+}
