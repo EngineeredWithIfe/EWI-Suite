@@ -12,13 +12,13 @@ digest(){
 }
 start(){
   [ -f "$1/$launch" ] && [ -f "$1/setup.py" ] || return 0
-  [ "$(digest "$1/$launch")" = "$hash" ] && [ "$(digest "$1/setup.py")" = '507222a63fb9bfe80f41a1656d9fa4be0d8b5c2447cf6e71a22e57df5c188f24' ] || return 0
+  [ "$(digest "$1/$launch")" = "$hash" ] && [ "$(digest "$1/setup.py")" = 'b963636ad2b9d4057a66a6d7afb32592e737f2bdccf7bbb8e58b70aa222abecb' ] || return 0
   echo "Opening $1"
   bash "$1/$launch"
   exit 0
 }
 echo 'Looking for EWI Suite…'
-start "$base/releases/5712ea1f6d69/EWI-Suite"
+start "$base/releases/9493aaee3dcb/EWI-Suite"
 roots=("$HOME/Downloads" "$HOME/Desktop" "$HOME/Documents")
 if command -v xdg-user-dir >/dev/null; then roots+=("$(xdg-user-dir DOWNLOAD)"); fi
 archive=''
@@ -26,22 +26,22 @@ for d in "${roots[@]}"; do
   [ -d "$d" ] && [ "$d" != "$HOME" ] || continue
   while IFS= read -r -u 3 -d '' item; do
     if [ "${item##*/}" = "$launch" ]; then start "$(dirname "$item")"
-    elif [ -z "$archive" ] && [ "$(digest "$item")" = '5712ea1f6d6924c20cc8af49599a97b0d5cbc7f8841526157b09e93ded0bbb8e' ]; then archive=$item; fi
+    elif [ -z "$archive" ] && [ "$(digest "$item")" = '9493aaee3dcbba02e385f906b040708d5dbae9929d8e724bf7e90640cdb5c9d5' ]; then archive=$item; fi
   done 3< <(find "$d" -maxdepth 4 -type f \( -name "$launch" -o -iname '*ewi*suite*.zip' \) -print0 2>/dev/null)
 done
 if [ -z "$archive" ]; then
   echo 'Downloading the current Suite…'
   archive="$tmp/suite.zip"
-  curl -fL --retry 3 --connect-timeout 15 -o "$archive" 'https://engineeredwithife.github.io/EWI-Suite/downloads/ewi-suite.zip?v=5712ea1f6d69'
+  curl -fL --retry 3 --connect-timeout 15 -o "$archive" 'https://engineeredwithife.github.io/EWI-Suite/downloads/ewi-suite.zip?v=9493aaee3dcb'
 fi
 cp "$archive" "$tmp/verified.zip"
-[ "$(digest "$tmp/verified.zip")" = '5712ea1f6d6924c20cc8af49599a97b0d5cbc7f8841526157b09e93ded0bbb8e' ] || { echo 'Download changed. Refresh the Setup page and copy its new command.'; exit 1; }
+[ "$(digest "$tmp/verified.zip")" = '9493aaee3dcbba02e385f906b040708d5dbae9929d8e724bf7e90640cdb5c9d5' ] || { echo 'Download changed. Refresh the Setup page and copy its new command.'; exit 1; }
 echo 'Checking and extracting files…'
 if command -v unzip >/dev/null; then unzip -qo "$tmp/verified.zip" -d "$tmp/new"
 elif command -v bsdtar >/dev/null; then mkdir "$tmp/new"; bsdtar -xf "$tmp/verified.zip" -C "$tmp/new"
 else echo 'Use Extract Here on the ZIP, then open the launcher inside.'; exit 1; fi
 mkdir -p "$base/releases"
-dest="$base/releases/5712ea1f6d69"
+dest="$base/releases/9493aaee3dcb"
 if [ -e "$dest" ]; then mv "$dest" "$dest.previous.$$.bak"; fi
 mv "$tmp/new" "$dest"
 start "$dest/EWI-Suite"
