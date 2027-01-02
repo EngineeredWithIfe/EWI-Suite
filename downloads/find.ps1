@@ -1,14 +1,14 @@
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $base=Join-Path $HOME '.ewi\releases'
-$dest=Join-Path $base '47016cc9ceee'
+$dest=Join-Path $base '1eba14b93d82'
 $launch='Start EWI Suite (Windows).bat'
 function Verified([string]$path,[string]$hash) {
     (Test-Path -LiteralPath $path -PathType Leaf) -and ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -eq $hash)
 }
 function Start-Suite([string]$dir) {
     $bat=Join-Path $dir $launch
-    if ((Verified $bat 'a7f03521aa5746b0c5e04b085abfe8221ffa33e9181fed87bbe2883f886c165e') -and (Verified (Join-Path $dir 'setup.py') 'f4db1e765ad14903e0d1fd3727142fcdf897a75fa6b45772b98fb8b724a0fd89')) {
+    if ((Verified $bat 'a7f03521aa5746b0c5e04b085abfe8221ffa33e9181fed87bbe2883f886c165e') -and (Verified (Join-Path $dir 'setup.py') 'f26046e6a6fdca5a7dd7dacc9840f5d02041647ea55dbaa2450944fbde84fb47')) {
         Write-Host "Opening $dir"
         & $bat
         if ($LASTEXITCODE) { throw 'Setup stopped. See the message above.' }
@@ -19,21 +19,21 @@ function Start-Suite([string]$dir) {
 Write-Host 'Looking for EWI Suite...'
 $known=Join-Path $dest 'EWI-Suite'
 if (Verified (Join-Path $known $launch) 'a7f03521aa5746b0c5e04b085abfe8221ffa33e9181fed87bbe2883f886c165e') {
-    if (Verified (Join-Path $known 'setup.py') 'f4db1e765ad14903e0d1fd3727142fcdf897a75fa6b45772b98fb8b724a0fd89') { Start-Suite $known; return }
+    if (Verified (Join-Path $known 'setup.py') 'f26046e6a6fdca5a7dd7dacc9840f5d02041647ea55dbaa2450944fbde84fb47') { Start-Suite $known; return }
 }
 $roots=@((Join-Path $HOME 'Downloads'),[Environment]::GetFolderPath('Desktop'),[Environment]::GetFolderPath('MyDocuments'))
 $zip=$null
 foreach ($dir in $roots) {
     if (!$dir -or !(Test-Path -LiteralPath $dir)) { continue }
     foreach ($item in (Get-ChildItem -LiteralPath $dir -File -Recurse -Depth 3 -Filter $launch -ErrorAction SilentlyContinue)) {
-        if ((Verified $item.FullName 'a7f03521aa5746b0c5e04b085abfe8221ffa33e9181fed87bbe2883f886c165e') -and (Verified (Join-Path $item.DirectoryName 'setup.py') 'f4db1e765ad14903e0d1fd3727142fcdf897a75fa6b45772b98fb8b724a0fd89')) {
+        if ((Verified $item.FullName 'a7f03521aa5746b0c5e04b085abfe8221ffa33e9181fed87bbe2883f886c165e') -and (Verified (Join-Path $item.DirectoryName 'setup.py') 'f26046e6a6fdca5a7dd7dacc9840f5d02041647ea55dbaa2450944fbde84fb47')) {
             Start-Suite $item.DirectoryName
             return
         }
     }
     if (!$zip) {
         foreach ($item in (Get-ChildItem -LiteralPath $dir -File -Recurse -Depth 3 -Filter '*ewi*suite*.zip' -ErrorAction SilentlyContinue)) {
-            if (Verified $item.FullName '47016cc9ceee5c41d2d870db0e8d9a0cc238bfb3f6c80526460f4744809b7158') { $zip=$item.FullName; break }
+            if (Verified $item.FullName '1eba14b93d82c79f600fb88187d5ef91e791a838e14af5ae3b75d262a7293046') { $zip=$item.FullName; break }
         }
     }
 }
@@ -42,8 +42,8 @@ New-Item -Type Directory -Path $tmp -Force | Out-Null
 try {
     $file=Join-Path $tmp 'verified.zip'
     if ($zip) { Copy-Item -LiteralPath $zip -Destination $file }
-    else { Write-Host 'Downloading the current Suite...'; Invoke-WebRequest -UseBasicParsing 'https://engineeredwithife.github.io/EWI-Suite/downloads/ewi-suite.zip?v=47016cc9ceee' -OutFile $file }
-    if (!(Verified $file '47016cc9ceee5c41d2d870db0e8d9a0cc238bfb3f6c80526460f4744809b7158')) { throw 'Download changed. Refresh the Setup page and copy its new command.' }
+    else { Write-Host 'Downloading the current Suite...'; Invoke-WebRequest -UseBasicParsing 'https://engineeredwithife.github.io/EWI-Suite/downloads/ewi-suite.zip?v=1eba14b93d82' -OutFile $file }
+    if (!(Verified $file '1eba14b93d82c79f600fb88187d5ef91e791a838e14af5ae3b75d262a7293046')) { throw 'Download changed. Refresh the Setup page and copy its new command.' }
     Write-Host 'Checking and extracting files...'
     $new=Join-Path $tmp 'new'
     Expand-Archive -LiteralPath $file -DestinationPath $new
